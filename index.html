@@ -814,6 +814,176 @@
       min-height: 1.1em;
     }
 
+    /* Final Touch: Spell Name Decor & Age Candles */
+    .spell-slots {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      width: 100%;
+      padding: 10px 8px;
+      background: #fdf6ec;
+      border-radius: 14px;
+      border: 1.5px dashed var(--border);
+      min-height: 68px;
+    }
+    .spell-word-gap {
+      width: 12px;
+      flex-shrink: 0;
+    }
+    .spell-slot {
+      width: clamp(38px, 11vw, 52px);
+      height: clamp(42px, 12vw, 56px);
+      border-radius: 12px;
+      border: 2.5px dashed #cbb59c;
+      background: rgba(255, 255, 255, 0.72);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.25rem, 5vw, 1.65rem);
+      font-weight: 900;
+      color: var(--muted);
+      position: relative;
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .spell-slot.active {
+      border-style: solid;
+      border-color: var(--accent);
+      background: #fff9f2;
+      box-shadow: 0 0 0 3px rgba(184, 93, 59, 0.22);
+    }
+    .spell-slot .slot-hint {
+      opacity: 0.28;
+      color: var(--accent);
+    }
+    .spell-slot.filled {
+      border-style: solid;
+      background: var(--slot-bg, #ffd6e0);
+      border-color: var(--slot-border, #f4a6ba);
+      color: var(--slot-ink, #6e2b3e);
+      box-shadow: 0 3px 8px rgba(64, 42, 24, 0.12);
+      animation: popCorrect 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .spell-bank {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      width: 100%;
+      padding: 6px 4px;
+    }
+    .spell-tile {
+      width: clamp(46px, 13vw, 60px);
+      height: clamp(50px, 14vw, 64px);
+      border-radius: 14px;
+      border: 2.5px solid var(--tile-border, #dccab4);
+      background: var(--tile-bg, #fff);
+      color: var(--tile-ink, #2b2118);
+      font-size: clamp(1.35rem, 5.2vw, 1.8rem);
+      font-weight: 900;
+      box-shadow: 0 4px 10px rgba(64, 42, 24, 0.12), inset 0 2px 0 rgba(255, 255, 255, 0.65);
+      touch-action: manipulation;
+    }
+    .spell-tile:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(64, 42, 24, 0.16), inset 0 2px 0 rgba(255, 255, 255, 0.72);
+    }
+    .spell-tile.used {
+      opacity: 0.24;
+      transform: scale(0.9);
+      box-shadow: none;
+      cursor: default;
+      pointer-events: none;
+    }
+    .spell-tile.wrong-shake {
+      animation: shakeWrong 0.38s ease;
+    }
+    .spell-action-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+    .spell-reset-btn {
+      height: clamp(38px, 5.2dvh, 46px);
+      min-width: 44px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #ffffff;
+      color: var(--muted);
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+    .spell-reset-btn:hover {
+      border-color: var(--accent);
+      color: var(--ink);
+    }
+
+    .age-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      max-width: 440px;
+    }
+    .age-btn {
+      width: clamp(58px, 19vw, 84px);
+      min-height: clamp(66px, 9.6dvh, 84px);
+      padding: 6px 4px;
+      border-radius: 14px;
+      border: 2.5px solid var(--border);
+      background: #ffffff;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: 0 2px 6px rgba(64, 42, 24, 0.06);
+      touch-action: manipulation;
+    }
+    .age-btn:hover {
+      border-color: var(--accent);
+      background: #fff9f2;
+    }
+    .age-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2.5px rgba(184, 93, 59, 0.25);
+      transform: translateY(-1px);
+    }
+    .age-btn .age-num {
+      font-size: clamp(1.35rem, 4.8vw, 1.75rem);
+      font-weight: 900;
+      line-height: 1;
+    }
+    .age-btn .age-candle-svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+    }
+    .age-preview {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: #fdf6ec;
+      border: 1.5px dashed var(--border);
+      font-size: clamp(0.82rem, 3.2vw, 0.96rem);
+      font-weight: 800;
+      color: var(--muted);
+      min-height: 36px;
+    }
+
     /* Always-Visible Center-Aligned Parental Guide */
     .parent-guide {
       flex-shrink: 0;
@@ -1445,6 +1615,81 @@
         return x - Math.floor(x);
       }
 
+      // ==================== FINAL TOUCH: PASTELS, SPELLING & CANDLES ====================
+      const PASTEL_COLORS = [
+        { bg: '#FFD6E0', border: '#F4A6BA', ink: '#6E2B3E' }, // Soft Rose Pink
+        { bg: '#CDEEFF', border: '#95CFF2', ink: '#1E4E6E' }, // Baby Sky Blue
+        { bg: '#D4F5E2', border: '#95DBB4', ink: '#1F5C3D' }, // Pastel Mint
+        { bg: '#FFF2B8', border: '#EBD37A', ink: '#6B5312' }, // Butter Cream
+        { bg: '#E7D8FF', border: '#C2A6F2', ink: '#462B75' }, // Soft Lavender
+        { bg: '#FFE0C7', border: '#F2B88C', ink: '#733D18' }, // Pastel Peach
+        { bg: '#F7D6F5', border: '#DF9FDB', ink: '#63265F' }, // Cotton Candy Lilac
+        { bg: '#E2F5C8', border: '#B5DA88', ink: '#3B5C1A' }  // Pastel Pistachio
+      ];
+      const CANDLE_COLORS = ['#FF595E', '#1982C4', '#FFCA3A', '#8AC926', '#9B5DE5', '#FF924C', '#F15BB5'];
+      const CANDLE_MINI_SVG = '<svg class="age-candle-svg" viewBox="0 0 24 24"><path d="M12 2 C14.5 5 15 7.4 12 9 C9 7.4 9.5 5 12 2 Z" fill="#FFB703"/><path d="M12 4.5 C13.2 6 13.4 7.3 12 8.2 C10.6 7.3 10.8 6 12 4.5 Z" fill="#FFF8D6"/><rect x="11.2" y="8.6" width="1.6" height="2.4" fill="#2B2118"/><rect x="8.5" y="10.8" width="7" height="11" rx="2" fill="#FF595E"/><line x1="8.5" y1="14.5" x2="15.5" y2="12.5" stroke="#FFFFFF" stroke-width="1.6"/><line x1="8.5" y1="18.5" x2="15.5" y2="16.5" stroke="#FFFFFF" stroke-width="1.6"/></svg>';
+
+      function parseNameLetters(rawName) {
+        const cleaned = String(rawName || '').trim().replace(/\s+/g, ' ');
+        const source = cleaned || 'NAYRA';
+        const letters = [];
+        for (let i = 0; i < source.length; i++) {
+          const ch = source[i];
+          if (/\s/.test(ch)) {
+            if (letters.length > 0) letters[letters.length - 1].spaceAfter = true;
+          } else {
+            letters.push({ char: ch.toUpperCase(), spaceAfter: false });
+          }
+        }
+        return letters.length ? letters : parseNameLetters('NAYRA');
+      }
+
+      function assignRandomPastels(count) {
+        const out = [];
+        let lastIdx = -1;
+        for (let i = 0; i < count; i++) {
+          let idx = Math.floor(Math.random() * PASTEL_COLORS.length);
+          if (PASTEL_COLORS.length > 1 && idx === lastIdx) {
+            idx = (idx + 1 + Math.floor(Math.random() * (PASTEL_COLORS.length - 1))) % PASTEL_COLORS.length;
+          }
+          lastIdx = idx;
+          out.push(PASTEL_COLORS[idx]);
+        }
+        return out;
+      }
+
+      function shortestTargetAngle(current, desired) {
+        let diff = (desired - current) % (Math.PI * 2);
+        if (diff > Math.PI) diff -= Math.PI * 2;
+        if (diff < -Math.PI) diff += Math.PI * 2;
+        return current + diff;
+      }
+
+      function getCandleLayout(count) {
+        const n = Math.max(1, Math.min(7, Math.round(Number(count) || 3)));
+        if (n === 1) return { candleR: 0.098, offsets: [[0, 0]] };
+        if (n === 2) return { candleR: 0.092, offsets: [[-0.17, 0], [0.17, 0]] };
+        if (n === 3) return { candleR: 0.082, offsets: [[-0.19, 0.10], [0, -0.15], [0.19, 0.10]] };
+        if (n === 4) return { candleR: 0.082, offsets: [[-0.16, -0.14], [0.16, -0.14], [-0.16, 0.15], [0.16, 0.15]] };
+        if (n === 5) return { candleR: 0.074, offsets: [[0, 0], [-0.163, -0.163], [0.163, -0.163], [-0.163, 0.163], [0.163, 0.163]] };
+        if (n === 6) {
+          const r = 0.235;
+          const offsets = [30, 90, 150, 210, 270, 330].map((deg) => {
+            const rad = (deg * Math.PI) / 180;
+            return [Math.cos(rad) * r, Math.sin(rad) * r];
+          });
+          return { candleR: 0.072, offsets };
+        }
+        const r = 0.235;
+        const offsets = [[0, 0]].concat(
+          [0, 60, 120, 180, 240, 300].map((deg) => {
+            const rad = (deg * Math.PI) / 180;
+            return [Math.cos(rad) * r, Math.sin(rad) * r];
+          })
+        );
+        return { candleR: 0.070, offsets };
+      }
+
       // ==================== APP STATE ====================
       const savedPrefs = loadPrefs();
       const state = {
@@ -1466,11 +1711,82 @@
         quizWrong: false,
         lastQuizSignature: '',
         isTransitioning: false,
-        litItems: new Set()
+        litItems: new Set(),
+        spellNameSource: '',
+        nameTarget: [],
+        spellTiles: [],
+        nameDecor: [],
+        spellShowHint: false,
+        candleCount: null
       };
       let quizOverlayTimer = null;
+      let lastPlacedLetterAngle = 0;
+      let lastRenderedStep = -1;
 
-      // 30 Focused Steps: 3 tiers × 5 selections, EVERY selection followed by a Ruang Tumbuh math quiz
+      function initSpellingStep(force = false) {
+        if (!force && state.spellNameSource === state.childName && state.nameTarget.length > 0) {
+          return;
+        }
+        const target = parseNameLetters(state.childName);
+        const pastels = assignRandomPastels(target.length);
+        const tiles = target.map((item, idx) => ({
+          id: idx,
+          char: item.char,
+          color: pastels[idx].bg,
+          border: pastels[idx].border,
+          ink: pastels[idx].ink,
+          used: false
+        }));
+        const uniqueChars = new Set(target.map((t) => t.char));
+        const targetWord = target.map((t) => t.char).join('');
+        let attempt = 0;
+        do {
+          for (let i = tiles.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            const tmp = tiles[i];
+            tiles[i] = tiles[j];
+            tiles[j] = tmp;
+          }
+          attempt++;
+        } while (uniqueChars.size >= 2 && tiles.map((t) => t.char).join('') === targetWord && attempt < 12);
+
+        state.spellNameSource = state.childName;
+        state.nameTarget = target;
+        state.spellTiles = tiles;
+        state.nameDecor = [];
+        state.spellShowHint = false;
+      }
+
+      function autoCompleteSpelling() {
+        initSpellingStep(false);
+        while (state.nameDecor.length < state.nameTarget.length) {
+          const target = state.nameTarget[state.nameDecor.length];
+          const tile = state.spellTiles.find((t) => !t.used && t.char === target.char);
+          if (tile) {
+            tile.used = true;
+            state.nameDecor.push({
+              char: tile.char,
+              color: tile.color,
+              border: tile.border,
+              ink: tile.ink,
+              spaceAfter: target.spaceAfter
+            });
+          } else {
+            const fallback = PASTEL_COLORS[state.nameDecor.length % PASTEL_COLORS.length];
+            state.nameDecor.push({
+              char: target.char,
+              color: fallback.bg,
+              border: fallback.border,
+              ink: fallback.ink,
+              spaceAfter: target.spaceAfter
+            });
+          }
+        }
+        state.spellShowHint = false;
+        rebuildCake();
+      }
+
+      // 32 Focused Steps: 3 tiers × (5 selections + 5 quizzes), then Final Touch (spellName + age)
       const steps = [];
       [0, 1, 2].forEach((t) => {
         steps.push({ type: 'shape', tier: t });
@@ -1484,6 +1800,8 @@
         steps.push({ type: 'topping', tier: t });
         steps.push({ type: 'quiz', tier: t });
       });
+      steps.push({ type: 'spellName', tier: 0 });
+      steps.push({ type: 'age', tier: 2 });
 
       // ==================== WEB AUDIO API ====================
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1939,6 +2257,7 @@
 
       function computeCameraTargets(aspect) {
         const activeTier = getActiveTierIndex();
+        const stepObj = state.completed ? null : steps[state.step];
         if (state.completed || activeTier === -1) {
           // Maximize full 3-tier cake + candles with headroom below #childBadge
           targetLookY = 1.78;
@@ -1947,13 +2266,23 @@
           targetFrustumH = Math.max(minNeededH, minNeededW / Math.max(aspect, 0.45));
           return;
         }
+        const widthFactor = aspect < 1.0 ? (1.0 / Math.max(aspect, 0.55)) * 0.92 : 1.0;
+        if (stepObj && stepObj.type === 'spellName') {
+          targetLookY = 0.48;
+          targetFrustumH = 3.85 * widthFactor;
+          return;
+        }
+        if (stepObj && stepObj.type === 'age') {
+          targetLookY = 3.12;
+          targetFrustumH = 2.75 * widthFactor;
+          return;
+        }
         // Dynamic active-tier focus: Tier 1, Tier 2, and Tier 3 each fill the preview equally large
         const tierBaseY = [0, TIER_HEIGHTS[0], TIER_HEIGHTS[0] + TIER_HEIGHTS[1]][activeTier];
         const tierCenterY = tierBaseY + TIER_HEIGHTS[activeTier] * 0.52;
         const baseFrustum = [3.9, 3.0, 2.35][activeTier];
 
         targetLookY = tierCenterY;
-        const widthFactor = aspect < 1.0 ? (1.0 / Math.max(aspect, 0.55)) * 0.92 : 1.0;
         targetFrustumH = baseFrustum * widthFactor;
       }
 
@@ -1998,6 +2327,7 @@
       function clearGroup(group) {
         const disposedGeos = new Set();
         const disposedMats = new Set();
+        const disposedTexs = new Set();
         group.traverse((obj) => {
           if (obj.geometry && obj.geometry !== strawberryLatheGeo && !disposedGeos.has(obj.geometry)) {
             disposedGeos.add(obj.geometry);
@@ -2008,12 +2338,179 @@
             mats.forEach((m) => {
               if (m && !disposedMats.has(m)) {
                 disposedMats.add(m);
+                if (m.map && m.map !== spongeBumpTex && !disposedTexs.has(m.map)) {
+                  disposedTexs.add(m.map);
+                  m.map.dispose();
+                }
                 m.dispose();
               }
             });
           }
         });
         while (group.children.length > 0) group.remove(group.children[0]);
+      }
+
+      function createLetterTexture(char, color, border, ink) {
+        const c = document.createElement('canvas');
+        c.width = 256;
+        c.height = 256;
+        const g = c.getContext('2d');
+
+        // Soft rounded fondant plaque with creamy-white icing outer trim
+        const rRect = (x, y, w, h, r) => {
+          g.beginPath();
+          g.moveTo(x + r, y);
+          g.arcTo(x + w, y, x + w, y + h, r);
+          g.arcTo(x + w, y + h, x, y + h, r);
+          g.arcTo(x, y + h, x, y, r);
+          g.arcTo(x, y, x + w, y, r);
+          g.closePath();
+        };
+
+        g.fillStyle = '#FFFDF9';
+        g.fillRect(0, 0, 256, 256);
+
+        rRect(16, 16, 224, 224, 48);
+        g.fillStyle = color;
+        g.fill();
+        g.lineWidth = 14;
+        g.strokeStyle = border;
+        g.stroke();
+
+        // Subtle top gloss highlight
+        g.save();
+        rRect(28, 26, 200, 92, 36);
+        g.fillStyle = 'rgba(255, 255, 255, 0.34)';
+        g.fill();
+        g.restore();
+
+        // Bold crisp centered letter
+        g.fillStyle = ink;
+        g.font = '900 156px "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText(char, 128, 138);
+
+        const tex = new THREE.CanvasTexture(c);
+        if (THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
+        tex.needsUpdate = true;
+        return tex;
+      }
+
+      function buildTier0NameDecor(shape2D, bevSize) {
+        if (!state.nameDecor || state.nameDecor.length === 0) return;
+
+        const densePts = shape2D.getSpacedPoints(180);
+        densePts.pop(); // drop closing duplicate
+        const nPts = densePts.length;
+        if (nPts < 3) return;
+
+        // Ensure strictly CCW traversal in 2D shape space so outside view reads LEFT -> RIGHT
+        let area2 = 0;
+        for (let i = 0; i < nPts; i++) {
+          const a = densePts[i];
+          const b = densePts[(i + 1) % nPts];
+          area2 += a.x * b.y - b.x * a.y;
+        }
+        if (area2 < 0) densePts.reverse();
+
+        // Build cumulative arc-length table
+        const cumLen = [0];
+        for (let i = 0; i < nPts; i++) {
+          const a = densePts[i];
+          const b = densePts[(i + 1) % nPts];
+          cumLen.push(cumLen[i] + Math.hypot(b.x - a.x, b.y - a.y));
+        }
+        const totalPerim = cumLen[nPts] || 1;
+
+        const sampleAtS = (rawS) => {
+          const s = ((rawS % totalPerim) + totalPerim) % totalPerim;
+          let lo = 0, hi = nPts;
+          while (lo < hi - 1) {
+            const mid = (lo + hi) >> 1;
+            if (cumLen[mid] <= s) lo = mid;
+            else hi = mid;
+          }
+          const segLen = cumLen[lo + 1] - cumLen[lo] || 1;
+          const alpha = (s - cumLen[lo]) / segLen;
+          const a = densePts[lo];
+          const b = densePts[(lo + 1) % nPts];
+          return { x: a.x + (b.x - a.x) * alpha, y: a.y + (b.y - a.y) * alpha };
+        };
+
+        // Locate front-most point (min y in 2D shape space -> max z in 3D space)
+        let frontIdx = 0;
+        let minY = Infinity;
+        for (let i = 0; i < nPts; i++) {
+          if (densePts[i].y < minY) {
+            minY = densePts[i].y;
+            frontIdx = i;
+          }
+        }
+        const centerS = cumLen[frontIdx];
+
+        const targetList = state.nameTarget.length ? state.nameTarget : state.nameDecor;
+        const slotPositions = [];
+        let cursor = 0;
+        for (let i = 0; i < targetList.length; i++) {
+          slotPositions.push(cursor);
+          cursor += 1.0 + (targetList[i].spaceAfter && i < targetList.length - 1 ? 0.45 : 0);
+        }
+        const totalUnits = Math.max(1, cursor);
+
+        const unitStep = Math.max(0.24, Math.min(0.44, (totalPerim * 0.84) / totalUnits));
+        const tileW = Math.min(0.36, unitStep * 0.84);
+        const tileH = Math.min(0.40, tileW * 1.12);
+        const tileD = 0.048;
+        const startS = centerS - ((totalUnits - 1) * unitStep) / 2;
+
+        const decorGroup = new THREE.Group();
+        const plaqueGeo = new THREE.BoxGeometry(tileW, tileH, tileD);
+
+        for (let i = 0; i < state.nameDecor.length; i++) {
+          const item = state.nameDecor[i];
+          const posUnit = slotPositions[i] !== undefined ? slotPositions[i] : i;
+          const s = startS + posUnit * unitStep;
+          const p = sampleAtS(s);
+          const pPrev = sampleAtS(s - 0.14);
+          const pNext = sampleAtS(s + 0.14);
+          const tx = pNext.x - pPrev.x;
+          const ty = pNext.y - pPrev.y;
+          // For CCW 2D curve, outward 2D normal is (ty, -tx)
+          let nx2d = ty;
+          let ny2d = -tx;
+          const nLen = Math.hypot(nx2d, ny2d) || 1;
+          nx2d /= nLen;
+          ny2d /= nLen;
+          // Map 2D (x, y) to 3D (x, -y)
+          const nx3d = nx2d;
+          const nz3d = -ny2d;
+
+          const outDist = bevSize + 0.020 + tileD / 2;
+          const x = p.x + nx3d * outDist;
+          const z = -p.y + nz3d * outDist;
+
+          const sideMat = new THREE.MeshStandardMaterial({
+            color: item.border,
+            roughness: 0.42,
+            metalness: 0.02
+          });
+          const frontMat = new THREE.MeshStandardMaterial({
+            map: createLetterTexture(item.char, item.color, item.border, item.ink),
+            roughness: 0.30,
+            metalness: 0.02
+          });
+          const mats = [sideMat, sideMat, sideMat, sideMat, frontMat, sideMat];
+          const plaque = new THREE.Mesh(plaqueGeo, mats);
+          plaque.position.set(x, 0.34, z);
+          plaque.rotation.y = Math.atan2(nx3d, nz3d);
+          plaque.castShadow = true;
+          plaque.receiveShadow = true;
+          decorGroup.add(plaque);
+
+          lastPlacedLetterAngle = Math.atan2(x, z);
+        }
+        cakeRoot.add(decorGroup);
       }
 
       function rebuildCake() {
@@ -2212,22 +2709,26 @@
             }
           }
 
+          if (t === 0 && state.nameDecor.length > 0) {
+            buildTier0NameDecor(shape2D, bevSize);
+          }
+
           currentY += H;
         }
 
-        // 3 Chubby Striped Birthday Candles (height: 0.56, radius: 0.095)
-        if (state.completed) {
+        // Dynamic 1–7 Striped Birthday Candles
+        const showCandles = (state.completed || steps[state.step]?.type === 'age') && state.candleCount >= 1;
+        if (showCandles) {
           const candleGroup = new THREE.Group();
-          const candleOffsets = [[-0.25, 0.11], [0, -0.17], [0.25, 0.11]];
-          const candleColors = ['#FF595E', '#1982C4', '#FFCA3A'];
+          const { candleR, offsets } = getCandleLayout(state.candleCount || 3);
           const topSurfaceY = TIER_HEIGHTS[0] + TIER_HEIGHTS[1] + TIER_HEIGHTS[2];
           const candleH = 0.56;
-          const candleR = 0.095;
+          const fScale = candleR / 0.095;
 
-          candleOffsets.forEach(([cx, cz], idx) => {
+          offsets.forEach(([cx, cz], idx) => {
             const stick = new THREE.Mesh(
               new THREE.CylinderGeometry(candleR, candleR * 1.03, candleH, 16),
-              new THREE.MeshStandardMaterial({ color: candleColors[idx], roughness: 0.36 })
+              new THREE.MeshStandardMaterial({ color: CANDLE_COLORS[idx % CANDLE_COLORS.length], roughness: 0.36 })
             );
             stick.position.set(cx, topSurfaceY + candleH / 2, cz);
             stick.castShadow = true;
@@ -2235,7 +2736,7 @@
 
             for (let s = 0; s < 3; s++) {
               const stripe = new THREE.Mesh(
-                new THREE.TorusGeometry(candleR + 0.003, 0.017, 8, 18),
+                new THREE.TorusGeometry(candleR + 0.003, 0.016 * fScale, 8, 18),
                 new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: 0.25 })
               );
               stripe.rotation.x = Math.PI / 2;
@@ -2244,7 +2745,7 @@
             }
 
             const wick = new THREE.Mesh(
-              new THREE.CylinderGeometry(0.012, 0.012, 0.065, 8),
+              new THREE.CylinderGeometry(0.012 * fScale, 0.012 * fScale, 0.065, 8),
               new THREE.MeshStandardMaterial({ color: '#2B2118', roughness: 0.9 })
             );
             wick.position.set(cx, topSurfaceY + candleH + 0.032, cz);
@@ -2253,23 +2754,23 @@
             if (state.candlesLit) {
               const flameGroup = new THREE.Group();
               const outerFlame = new THREE.Mesh(
-                new THREE.SphereGeometry(0.084, 12, 10),
+                new THREE.SphereGeometry(0.084 * fScale, 12, 10),
                 new THREE.MeshBasicMaterial({ color: '#FF9F1C' })
               );
               outerFlame.scale.set(0.88, 1.48, 0.88);
               const tipFlame = new THREE.Mesh(
-                new THREE.ConeGeometry(0.068, 0.145, 10),
+                new THREE.ConeGeometry(0.068 * fScale, 0.145 * fScale, 10),
                 new THREE.MeshBasicMaterial({ color: '#FFB703' })
               );
-              tipFlame.position.y = 0.082;
+              tipFlame.position.y = 0.082 * fScale;
               const coreFlame = new THREE.Mesh(
-                new THREE.SphereGeometry(0.046, 10, 8),
+                new THREE.SphereGeometry(0.046 * fScale, 10, 8),
                 new THREE.MeshBasicMaterial({ color: '#FFF8D6' })
               );
-              coreFlame.position.y = -0.02;
+              coreFlame.position.y = -0.02 * fScale;
               flameGroup.add(outerFlame, tipFlame, coreFlame);
 
-              const baseY = topSurfaceY + candleH + 0.15;
+              const baseY = topSurfaceY + candleH + 0.06 + 0.09 * fScale;
               flameGroup.position.set(cx, baseY, cz);
               candleGroup.add(flameGroup);
               flames.push({ mesh: flameGroup, phase: idx * 2.1, baseY });
@@ -2280,9 +2781,11 @@
       }
 
       function spawnSmokePuffs() {
+        const count = Math.max(1, Math.min(7, state.candleCount || 3));
         if (renderMode === 'three' && cakeRoot) {
           const topY = TIER_HEIGHTS[0] + TIER_HEIGHTS[1] + TIER_HEIGHTS[2] + 0.62;
-          [[-0.25, 0.11], [0, -0.17], [0.25, 0.11]].forEach(([cx, cz]) => {
+          const { offsets } = getCandleLayout(count);
+          offsets.forEach(([cx, cz]) => {
             for (let i = 0; i < 4; i++) {
               const puff = new THREE.Mesh(
                 new THREE.SphereGeometry(0.055 + i * 0.016, 8, 8),
@@ -2294,11 +2797,13 @@
             }
           });
         } else if (renderMode === '2d') {
-          [-16, 0, 16].forEach((dx) => {
+          const span = Math.min(48, (count - 1) * 12);
+          for (let c = 0; c < count; c++) {
+            const dx = count === 1 ? 0 : -span / 2 + (c / (count - 1)) * span;
             for (let i = 0; i < 4; i++) {
               smoke2d.push({ dx: dx + (Math.random() - 0.5) * 6, dy: i * 6, life: 1.0, r: 5 + i * 2 });
             }
-          });
+          }
         }
       }
 
@@ -2361,9 +2866,17 @@
         const w = stage.clientWidth > 0 ? stage.clientWidth : 320;
         const h = stage.clientHeight > 0 ? stage.clientHeight : 140;
 
+        const stepObj = state.completed ? null : steps[state.step];
         const safeTier = Math.max(0, getActiveTierIndex());
-        const targetZoom = state.completed ? 1.28 : [1.18, 1.56, 2.05][safeTier];
-        const targetShift = state.completed ? 0.0 : [0, 0.24, 0.50][safeTier];
+        let targetZoom = state.completed ? 1.28 : [1.18, 1.56, 2.05][safeTier];
+        let targetShift = state.completed ? 0.0 : [0, 0.24, 0.50][safeTier];
+        if (stepObj && stepObj.type === 'spellName') {
+          targetZoom = 1.24;
+          targetShift = 0.0;
+        } else if (stepObj && stepObj.type === 'age') {
+          targetZoom = 1.85;
+          targetShift = 0.56;
+        }
         const smooth = 1 - Math.exp(-8 * dt);
         current2DZoom += (targetZoom - current2DZoom) * smooth;
         current2DShiftY += (targetShift - current2DShiftY) * smooth;
@@ -2458,31 +2971,64 @@
             }
           }
 
+          // 2D pastel name badges curved along front lower wall of Tier 0
+          if (t === 0 && state.nameDecor.length > 0) {
+            const totalSlots = Math.max(state.nameTarget.length, state.nameDecor.length);
+            const badgeSize = Math.max(12, Math.min(22, (rx * 1.45) / Math.max(totalSlots, 4)));
+            const arcSpan = Math.min(Math.PI * 0.78, totalSlots * 0.24);
+            for (let i = 0; i < state.nameDecor.length; i++) {
+              const item = state.nameDecor[i];
+              const frac = totalSlots === 1 ? 0 : (i / (totalSlots - 1)) - 0.5;
+              const ang = Math.PI / 2 - frac * arcSpan;
+              const lx = cx + Math.cos(ang) * (rx * 0.94);
+              const ly = (currY - th * 0.30) + Math.sin(ang) * (ry * 0.92);
+              const half = badgeSize / 2;
+              ctx2d.fillStyle = item.color;
+              ctx2d.strokeStyle = item.border;
+              ctx2d.lineWidth = 2;
+              ctx2d.beginPath();
+              ctx2d.roundRect
+                ? ctx2d.roundRect(lx - half, ly - half, badgeSize, badgeSize, 4)
+                : ctx2d.rect(lx - half, ly - half, badgeSize, badgeSize);
+              ctx2d.fill();
+              ctx2d.stroke();
+              ctx2d.fillStyle = item.ink;
+              ctx2d.font = `900 ${Math.round(badgeSize * 0.68)}px Inter, system-ui, sans-serif`;
+              ctx2d.textAlign = 'center';
+              ctx2d.textBaseline = 'middle';
+              ctx2d.fillText(item.char, lx, ly + 0.5);
+            }
+          }
+
           currY -= th;
         }
 
-        if (state.completed) {
-          const cols = ['#FF595E', '#1982C4', '#FFCA3A'];
-          [-16, 0, 16].forEach((dx, idx) => {
+        const showCandles2D = (state.completed || (stepObj && stepObj.type === 'age')) && state.candleCount >= 1;
+        if (showCandles2D) {
+          const count = Math.max(1, Math.min(7, state.candleCount || 3));
+          const span = Math.min(54, (count - 1) * 12);
+          for (let idx = 0; idx < count; idx++) {
+            const dx = count === 1 ? 0 : -span / 2 + (idx / (count - 1)) * span;
             const x = cx + dx;
             const y = currY - 2;
-            ctx2d.fillStyle = cols[idx];
-            ctx2d.fillRect(x - 4, y - 28, 8, 28);
+            const cw = count >= 6 ? 6 : 8;
+            ctx2d.fillStyle = CANDLE_COLORS[idx % CANDLE_COLORS.length];
+            ctx2d.fillRect(x - cw / 2, y - 28, cw, 28);
             ctx2d.fillStyle = '#FFFFFF';
-            ctx2d.fillRect(x - 4, y - 22, 8, 2.5);
-            ctx2d.fillRect(x - 4, y - 13, 8, 2.5);
+            ctx2d.fillRect(x - cw / 2, y - 22, cw, 2.5);
+            ctx2d.fillRect(x - cw / 2, y - 13, cw, 2.5);
             if (state.candlesLit) {
               const flick = Math.sin(elapsed * 14 + idx * 2) * 1.6;
               ctx2d.fillStyle = '#FF9F1C';
               ctx2d.beginPath();
-              ctx2d.ellipse(x, y - 36 + flick, 5, 8.5, 0, 0, Math.PI * 2);
+              ctx2d.ellipse(x, y - 36 + flick, cw * 0.56, 8, 0, 0, Math.PI * 2);
               ctx2d.fill();
               ctx2d.fillStyle = '#FFF8D6';
               ctx2d.beginPath();
-              ctx2d.arc(x, y - 34 + flick, 2.5, 0, Math.PI * 2);
+              ctx2d.arc(x, y - 34 + flick, cw * 0.28, 0, Math.PI * 2);
               ctx2d.fill();
             }
-          });
+          }
 
           for (let i = smoke2d.length - 1; i >= 0; i--) {
             const p = smoke2d[i];
@@ -2509,7 +3055,8 @@
           const elapsed = now / 1000;
           const smooth = 1 - Math.exp(-8 * dt);
 
-          if (!isDragging) targetRotY += dt * 0.22;
+          const isSpellStep = !state.completed && steps[state.step]?.type === 'spellName';
+          if (!isDragging && !isSpellStep) targetRotY += dt * 0.22;
           currentRotY += (targetRotY - currentRotY) * smooth;
 
           if (renderMode === 'three' && renderer && scene && camera) {
@@ -2830,6 +3377,16 @@
               : '<strong>Parent Guide:</strong> Read the sequence aloud together to hear the missing number.';
           }
         }
+        if (current.type === 'spellName') {
+          return isID
+            ? `<strong>Panduan Orang Tua:</strong> Ajak ${safeName} menyebutkan dan mengetuk huruf namanya satu per satu sesuai urutan untuk menghias kue.`
+            : `<strong>Parent Guide:</strong> Help ${safeName} say and tap each letter of their name in order to decorate the bottom cake.`;
+        }
+        if (current.type === 'age') {
+          return isID
+            ? `<strong>Panduan Orang Tua:</strong> Pilih umur ${safeName} (maksimal 7) untuk jumlah lilin ulang tahun di atas kue.`
+            : `<strong>Parent Guide:</strong> Pick ${safeName}'s age (max 7) for the number of birthday candles on top.`;
+        }
         return isID
           ? `<strong>Panduan Orang Tua:</strong> Bacakan nama pilihan bersama ${safeName}, lalu tekan Lanjut jika sudah cocok.`
           : `<strong>Parent Guide:</strong> Read the small captions with ${safeName}, then press Next when ready.`;
@@ -2913,11 +3470,14 @@
         document.getElementById('closeSettingsBtn').textContent = isID ? 'Batal' : 'Cancel';
         document.getElementById('saveSettingsBtn').textContent = isID ? 'Simpan' : 'Save';
 
-        const isQuizStep = !state.completed && steps[state.step]?.type === 'quiz';
+        const curType = !state.completed ? steps[state.step]?.type : null;
+        const showSkipBtn = curType === 'quiz' || curType === 'spellName';
         const skipBtnEl = document.getElementById('skipBtn');
-        skipBtnEl.classList.toggle('visible', isQuizStep);
-        skipBtnEl.title = isID ? 'Lewati Soal' : 'Skip Question';
-        skipBtnEl.setAttribute('aria-label', isID ? 'Lewati Soal' : 'Skip Question');
+        skipBtnEl.classList.toggle('visible', showSkipBtn);
+        skipBtnEl.title = curType === 'spellName'
+          ? (isID ? 'Lewati Eja Nama' : 'Skip Spelling')
+          : (isID ? 'Lewati Soal' : 'Skip Question');
+        skipBtnEl.setAttribute('aria-label', skipBtnEl.title);
 
         const pct = state.completed ? 100 : Math.round((state.step / steps.length) * 100);
         document.getElementById('progressBar').style.width = `${pct}%`;
@@ -2969,17 +3529,198 @@
         const current = steps[state.step];
         const tier = state.tiers[current.tier];
         const tierNum = current.tier + 1;
+        const enteredNewStep = lastRenderedStep !== state.step;
+        lastRenderedStep = state.step;
 
         if (!tier.unlocked) {
           tier.unlocked = true;
           rebuildCake();
         }
 
-        document.getElementById('stepMeta').textContent = isID
-          ? `TINGKAT ${tierNum} • LANGKAH ${state.step + 1} / ${steps.length}`
-          : `TIER ${tierNum} • STEP ${state.step + 1} / ${steps.length}`;
+        if (current.type === 'spellName' || current.type === 'age') {
+          document.getElementById('stepMeta').textContent = isID
+            ? `SENTUHAN AKHIR • LANGKAH ${state.step + 1} / ${steps.length}`
+            : `FINAL TOUCH • STEP ${state.step + 1} / ${steps.length}`;
+        } else {
+          document.getElementById('stepMeta').textContent = isID
+            ? `TINGKAT ${tierNum} • LANGKAH ${state.step + 1} / ${steps.length}`
+            : `TIER ${tierNum} • STEP ${state.step + 1} / ${steps.length}`;
+        }
 
-        if (current.type !== 'quiz') {
+        if (current.type === 'spellName') {
+          initSpellingStep(false);
+          if (enteredNewStep) {
+            targetRotY = shortestTargetAngle(currentRotY, Math.PI / 4 - (state.nameDecor.length ? lastPlacedLetterAngle : 0));
+          }
+          titleEl.textContent = isID ? 'Eja namamu untuk hiasan kue!' : 'Spell your name for cake decor!';
+
+          const slotsWrap = document.createElement('div');
+          slotsWrap.className = 'spell-slots';
+          const nextIdx = state.nameDecor.length;
+          state.nameTarget.forEach((tObj, i) => {
+            const slot = document.createElement('div');
+            if (i < nextIdx) {
+              const placed = state.nameDecor[i];
+              slot.className = 'spell-slot filled';
+              slot.style.setProperty('--slot-bg', placed.color);
+              slot.style.setProperty('--slot-border', placed.border);
+              slot.style.setProperty('--slot-ink', placed.ink);
+              slot.textContent = placed.char;
+            } else if (i === nextIdx) {
+              slot.className = 'spell-slot active';
+              if (state.spellShowHint) {
+                const hint = document.createElement('span');
+                hint.className = 'slot-hint';
+                hint.textContent = tObj.char;
+                slot.appendChild(hint);
+              }
+            } else {
+              slot.className = 'spell-slot';
+            }
+            slotsWrap.appendChild(slot);
+            if (tObj.spaceAfter && i < state.nameTarget.length - 1) {
+              const gap = document.createElement('div');
+              gap.className = 'spell-word-gap';
+              slotsWrap.appendChild(gap);
+            }
+          });
+          inner.appendChild(slotsWrap);
+
+          const bank = document.createElement('div');
+          bank.className = 'spell-bank';
+          state.spellTiles.forEach((tile) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'spell-tile' + (tile.used ? ' used' : '');
+            btn.textContent = tile.char;
+            btn.disabled = tile.used;
+            btn.style.setProperty('--tile-bg', tile.color);
+            btn.style.setProperty('--tile-border', tile.border);
+            btn.style.setProperty('--tile-ink', tile.ink);
+            btn.onclick = () => {
+              if (tile.used) return;
+              const target = state.nameTarget[state.nameDecor.length];
+              if (!target) return;
+              if (tile.char === target.char) {
+                tile.used = true;
+                state.nameDecor.push({
+                  char: tile.char,
+                  color: tile.color,
+                  border: tile.border,
+                  ink: tile.ink,
+                  spaceAfter: target.spaceAfter
+                });
+                state.spellShowHint = false;
+                if (state.nameDecor.length >= state.nameTarget.length) {
+                  playConfirm();
+                } else {
+                  playChime(state.nameDecor.length - 1);
+                }
+                rebuildCake();
+                targetRotY = shortestTargetAngle(currentRotY, Math.PI / 4 - lastPlacedLetterAngle);
+                render();
+              } else {
+                playWrong();
+                state.spellShowHint = true;
+                btn.classList.remove('wrong-shake');
+                void btn.offsetWidth;
+                btn.classList.add('wrong-shake');
+                const activeSlot = slotsWrap.querySelector('.spell-slot.active');
+                if (activeSlot && !activeSlot.querySelector('.slot-hint')) {
+                  const hint = document.createElement('span');
+                  hint.className = 'slot-hint';
+                  hint.textContent = target.char;
+                  activeSlot.appendChild(hint);
+                }
+              }
+            };
+            bank.appendChild(btn);
+          });
+          inner.appendChild(bank);
+
+          const actionRow = document.createElement('div');
+          actionRow.className = 'spell-action-row';
+          if (state.nameDecor.length > 0) {
+            const resetSpellBtn = document.createElement('button');
+            resetSpellBtn.type = 'button';
+            resetSpellBtn.className = 'spell-reset-btn';
+            resetSpellBtn.title = isID ? 'Ulangi Eja' : 'Spell Again';
+            resetSpellBtn.setAttribute('aria-label', resetSpellBtn.title);
+            resetSpellBtn.textContent = '↺';
+            resetSpellBtn.onclick = () => {
+              playPop();
+              initSpellingStep(true);
+              rebuildCake();
+              targetRotY = shortestTargetAngle(currentRotY, Math.PI / 4);
+              render();
+            };
+            actionRow.appendChild(resetSpellBtn);
+          }
+
+          const spellDone = state.nameDecor.length >= state.nameTarget.length;
+          const nextBtn = document.createElement('button');
+          nextBtn.type = 'button';
+          nextBtn.className = 'confirm-btn';
+          nextBtn.textContent = isID ? '✓ Lanjut' : '✓ Next';
+          nextBtn.disabled = !spellDone;
+          nextBtn.onclick = () => {
+            playConfirm();
+            state.step++;
+            rebuildCake();
+            render();
+          };
+          actionRow.appendChild(nextBtn);
+          actions.appendChild(actionRow);
+        } else if (current.type === 'age') {
+          titleEl.textContent = isID
+            ? `Berapa umur ${state.childName}?`
+            : `How old is ${state.childName}?`;
+
+          const ageGrid = document.createElement('div');
+          ageGrid.className = 'age-grid';
+          for (let n = 1; n <= 7; n++) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'age-btn' + (state.candleCount === n ? ' active' : '');
+            btn.innerHTML = `${CANDLE_MINI_SVG}<span class="age-num">${n}</span>`;
+            btn.setAttribute('aria-label', isID ? `${n} Tahun` : `${n} Years Old`);
+            btn.onclick = () => {
+              state.candleCount = n;
+              state.candlesLit = true;
+              playPop();
+              rebuildCake();
+              render();
+            };
+            ageGrid.appendChild(btn);
+          }
+          inner.appendChild(ageGrid);
+
+          const preview = document.createElement('div');
+          preview.className = 'age-preview';
+          if (state.candleCount >= 1) {
+            const candlesText = isID
+              ? `${state.candleCount} Lilin Ulang Tahun`
+              : `${state.candleCount} Birthday ${state.candleCount === 1 ? 'Candle' : 'Candles'}`;
+            preview.textContent = `${'🕯️'.repeat(state.candleCount)}  ${candlesText}`;
+          } else {
+            preview.textContent = isID ? 'Pilih angka 1 – 7 untuk jumlah lilin' : 'Pick a number 1 – 7 for candles';
+          }
+          inner.appendChild(preview);
+
+          const finishBtn = document.createElement('button');
+          finishBtn.type = 'button';
+          finishBtn.className = 'confirm-btn';
+          finishBtn.textContent = isID ? '🎉 Selesai!' : '🎉 Finish Cake!';
+          finishBtn.disabled = !(state.candleCount >= 1);
+          finishBtn.onclick = () => {
+            state.completed = true;
+            state.candlesLit = true;
+            rebuildCake();
+            playCelebration();
+            render();
+          };
+          actions.appendChild(finishBtn);
+        } else if (current.type !== 'quiz') {
           const grid = document.createElement('div');
           grid.className = current.type === 'filling' ? 'options-grid-2x2' : 'options-grid-3x2';
           let canConfirm = false;
@@ -3288,6 +4029,9 @@
       function skipQuizStep() {
         if (state.isTransitioning) return;
         playPop();
+        if (steps[state.step]?.type === 'spellName') {
+          autoCompleteSpelling();
+        }
         state.quiz = null;
         state.selectedAnswer = null;
         state.quizWrong = false;
@@ -3336,12 +4080,20 @@
       function resetGame() {
         clearQuizOverlay();
         state.step = 0;
+        lastRenderedStep = -1;
         state.completed = false;
         state.candlesLit = true;
         state.quiz = null;
         state.selectedAnswer = null;
         state.quizWrong = false;
         state.litItems.clear();
+        state.spellNameSource = '';
+        state.nameTarget = [];
+        state.spellTiles = [];
+        state.nameDecor = [];
+        state.spellShowHint = false;
+        state.candleCount = null;
+        lastPlacedLetterAngle = 0;
         smoke2d = [];
         smokeParticles = [];
         state.tiers.forEach((t, i) => {
@@ -3362,6 +4114,7 @@
           clearQuizOverlay();
           if (state.completed) {
             state.completed = false;
+            state.candlesLit = true;
             state.step = steps.length - 1;
             state.quiz = null;
             state.selectedAnswer = null;
@@ -3374,22 +4127,24 @@
             return;
           }
           if (state.step > 0) {
+            const leavingType = steps[state.step]?.type;
             state.quiz = null;
             state.selectedAnswer = null;
             state.quizWrong = false;
             state.litItems.clear();
             state.step--;
+            const enteringType = steps[state.step]?.type;
             const currentTier = steps[state.step].tier;
-            let lockedChanged = false;
+            let needRebuild = leavingType === 'age' || enteringType === 'spellName';
             for (let t = currentTier + 1; t < state.tiers.length; t++) {
               const tier = state.tiers[t];
               const isUntouched = tier.flavor === null && tier.filling === null && tier.cream === null && tier.topping === null;
               if (tier.unlocked && isUntouched) {
                 tier.unlocked = false;
-                lockedChanged = true;
+                needRebuild = true;
               }
             }
-            if (lockedChanged) rebuildCake();
+            if (needRebuild) rebuildCake();
             render();
           }
         };
@@ -3512,13 +4267,32 @@
 
         function saveSettings() {
           clearQuizOverlay();
-          state.childName = childNameInput.value.trim().slice(0, 24) || 'Nayra';
+          const prevName = state.childName;
+          const nextName = childNameInput.value.trim().slice(0, 24) || 'Nayra';
+          state.childName = nextName;
           state.activeRanges = draftRanges.length ? [...draftRanges] : ['6-10'];
           state.hardMode = document.getElementById('hardModeInput').checked;
           state.quiz = null;
           state.selectedAnswer = null;
           state.quizWrong = false;
           state.litItems.clear();
+
+          if (nextName !== prevName) {
+            const curType = steps[state.step]?.type;
+            const spellCompleted = state.nameTarget.length > 0 && state.nameDecor.length >= state.nameTarget.length;
+            if (state.completed || curType === 'age' || spellCompleted) {
+              initSpellingStep(true);
+              autoCompleteSpelling();
+            } else {
+              state.spellNameSource = '';
+              state.nameTarget = [];
+              state.spellTiles = [];
+              state.nameDecor = [];
+              state.spellShowHint = false;
+              rebuildCake();
+            }
+          }
+
           savePrefs();
           modal.classList.remove('open');
           render();
