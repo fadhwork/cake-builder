@@ -1143,6 +1143,146 @@
       color: #7a2e14;
     }
 
+    /* ==================== START / SETUP SCREEN ==================== */
+    .start-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      overflow-y: auto;
+      background-color: var(--bg-beige);
+      background-image:
+        radial-gradient(circle at 22px 22px, rgba(184, 93, 59, 0.085) 2.5px, transparent 3px),
+        radial-gradient(circle at 64px 64px, rgba(58, 117, 82, 0.085) 2.5px, transparent 3px),
+        radial-gradient(circle at 64px 22px, rgba(214, 158, 66, 0.075) 2px, transparent 2.5px),
+        radial-gradient(circle at 22px 64px, rgba(168, 86, 118, 0.065) 2px, transparent 2.5px),
+        linear-gradient(180deg, var(--bg-beige) 0%, var(--bg-beige-deep) 100%);
+      background-size: 86px 86px, 86px 86px, 86px 86px, 86px 86px, 100% 100%;
+    }
+    .start-screen.hidden {
+      display: none;
+    }
+    .start-card {
+      width: min(420px, 100%);
+      margin: auto;
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 20px 18px;
+      box-shadow: 0 18px 42px rgba(64, 42, 24, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .start-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 4px;
+    }
+    .start-logo {
+      width: 58px;
+      height: 58px;
+      display: block;
+      filter: drop-shadow(0 4px 10px rgba(64, 42, 24, 0.14));
+      margin-bottom: 2px;
+    }
+    .start-title {
+      margin: 0;
+      font-size: clamp(1.28rem, 5vw, 1.55rem);
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+    .start-subtitle {
+      margin: 0;
+      font-size: clamp(0.8rem, 3.2vw, 0.9rem);
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    .start-quick-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .start-toggle-btn {
+      min-height: 42px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--ink);
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .start-toggle-btn:hover {
+      border-color: var(--accent);
+      background: #fff9f2;
+    }
+    .start-toggle-btn.is-muted {
+      background: #f5eee4;
+      color: var(--muted);
+      border-style: dashed;
+    }
+    .start-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .start-label {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .start-input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      font-size: 1rem;
+      font-weight: 700;
+      background: #ffffff;
+      color: var(--ink);
+      font-family: inherit;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .start-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(184, 93, 59, 0.2);
+    }
+    .start-range-caption {
+      margin: 2px 0 0;
+      font-size: 0.76rem;
+      line-height: 1.35;
+      font-weight: 600;
+      color: var(--muted);
+      text-align: center;
+    }
+    .start-play-btn {
+      width: 100%;
+      min-height: 50px;
+      margin-top: 2px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #27ae60, #1f8a5b);
+      border: 2px solid #176e47;
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 900;
+      box-shadow: 0 6px 16px rgba(31, 138, 91, 0.28);
+    }
+    .start-play-btn:hover {
+      background: linear-gradient(135deg, #2cc26b, #219461);
+    }
+
     /* ==================== RESPONSIVE BREAKPOINTS ==================== */
     @media (min-width: 400px) and (max-width: 599px) and (min-height: 581px) {
       .app {
@@ -1160,6 +1300,29 @@
     }
 
     @media (orientation: landscape) and (max-height: 580px) {
+      .start-screen {
+        padding: 8px 12px;
+      }
+      .start-card {
+        padding: 12px 16px;
+        gap: 8px;
+      }
+      .start-logo {
+        width: 40px;
+        height: 40px;
+        margin-bottom: 0;
+      }
+      .start-toggle-btn {
+        min-height: 36px;
+        padding: 6px 8px;
+      }
+      .start-input {
+        padding: 8px 10px;
+      }
+      .start-play-btn {
+        min-height: 42px;
+        padding: 8px 14px;
+      }
       .app {
         padding: 4px 10px calc(env(safe-area-inset-bottom, 0px) + 12px);
         gap: 5px;
@@ -1348,7 +1511,53 @@
   </style>
 </head>
 <body>
-  <div class="app" id="appRoot">
+  <!-- Start / Setup Screen -->
+  <div class="start-screen" id="startScreen" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+    <div class="start-card">
+      <div class="start-header">
+        <svg class="start-logo" viewBox="0 0 64 64" aria-hidden="true">
+          <ellipse cx="32" cy="56" rx="24" ry="5" fill="rgba(64,42,24,0.14)"/>
+          <rect x="10" y="34" width="44" height="20" rx="6" fill="#E83878" stroke="#A61D50" stroke-width="1.6"/>
+          <path d="M10 38 Q16 44 22 38 T34 38 T46 38 T54 38 L54 34 L10 34 Z" fill="#FFF8EB"/>
+          <rect x="17" y="20" width="30" height="15" rx="5" fill="#F5B700" stroke="#B58100" stroke-width="1.6"/>
+          <path d="M17 24 Q22 29 27 24 T37 24 T47 24 L47 20 L17 20 Z" fill="#FFF8EB"/>
+          <rect x="29" y="9" width="6" height="11" rx="2" fill="#FF595E"/>
+          <path d="M32 2 C34.8 5 35.2 7.5 32 9 C28.8 7.5 29.2 5 32 2 Z" fill="#FFB703"/>
+          <circle cx="32" cy="6.8" r="1.8" fill="#FFF8D6"/>
+        </svg>
+        <h1 class="start-title" id="startTitle">Kue Bertingkat</h1>
+        <p class="start-subtitle" id="startSubtitle">Atur permainan sebelum mulai menghias kue!</p>
+      </div>
+
+      <!-- Language & Audio Quick Controls (top) -->
+      <div class="start-quick-row">
+        <button type="button" id="startLangBtn" class="start-toggle-btn" aria-label="Ganti Bahasa">🌐 Bahasa: ID</button>
+        <button type="button" id="startSoundBtn" class="start-toggle-btn" aria-label="Suara">Suara: Nyala</button>
+      </div>
+
+      <!-- Child Name Input (below toggles) -->
+      <div class="start-field">
+        <label class="start-label" for="startNameInput" id="startLblName">Nama Anak</label>
+        <input id="startNameInput" class="start-input" type="text" maxlength="24" autocomplete="off" placeholder="Masukkan nama anak..." />
+      </div>
+
+      <!-- Question Range Selector (below name) + small multi-select caption (below ranges) -->
+      <div class="start-field">
+        <span class="start-label" id="startLblRange">Rentang Angka Soal</span>
+        <div class="pin-grid" id="startRangePins">
+          <button type="button" class="range-pin" data-range="1-5">1 – 5</button>
+          <button type="button" class="range-pin" data-range="6-10">6 – 10</button>
+          <button type="button" class="range-pin" data-range="11-15">11 – 15</button>
+          <button type="button" class="range-pin" data-range="16-20">16 – 20</button>
+        </div>
+        <p class="start-range-caption" id="startRangeCaption">Orang tua dapat memilih lebih dari satu rentang angka sekaligus.</p>
+      </div>
+
+      <button type="button" id="startPlayBtn" class="start-play-btn">🎂 Mulai Buat Kue!</button>
+    </div>
+  </div>
+
+  <div class="app" id="appRoot" aria-hidden="true">
     <!-- Fixed Header -->
     <header>
       <div class="brand" id="brandTitle">Kue Buatan Nayra</div>
@@ -1381,7 +1590,7 @@
           <div class="quiz-feedback-overlay" id="quizOverlay"></div>
 
           <div class="panel-head">
-            <div class="step-meta" id="stepMeta">TINGKAT 1 • LANGKAH 1 / 30</div>
+            <div class="step-meta" id="stepMeta">TINGKAT 1 • LANGKAH 1 / 32</div>
             <h2 class="step-title" id="stepTitle">Pilih bentuk kue</h2>
           </div>
 
@@ -1693,6 +1902,7 @@
       // ==================== APP STATE ====================
       const savedPrefs = loadPrefs();
       const state = {
+        started: false,
         lang: savedPrefs.lang,
         sound: savedPrefs.sound,
         childName: savedPrefs.childName,
@@ -3052,6 +3262,7 @@
           requestAnimationFrame(tick);
           const dt = Math.min(Math.max((now - lastFrameTime) / 1000, 0), 0.05);
           lastFrameTime = now;
+          if (!state.started) return;
           const elapsed = now / 1000;
           const smooth = 1 - Math.exp(-8 * dt);
 
@@ -3408,9 +3619,60 @@
         return btn;
       }
 
+      function syncStartScreenUI() {
+        const isID = state.lang === 'id';
+        const startScreen = document.getElementById('startScreen');
+        const appRoot = document.getElementById('appRoot');
+        if (!startScreen || !appRoot) return;
+
+        startScreen.classList.toggle('hidden', state.started);
+        appRoot.setAttribute('aria-hidden', state.started ? 'false' : 'true');
+        appRoot.inert = !state.started;
+
+        document.getElementById('startTitle').textContent = isID
+          ? 'Kue Bertingkat'
+          : 'Tiered Cake Builder';
+        document.getElementById('startSubtitle').textContent = isID
+          ? 'Atur permainan sebelum mulai menghias kue!'
+          : 'Set up the game before decorating your cake!';
+
+        const startLangBtn = document.getElementById('startLangBtn');
+        startLangBtn.textContent = isID ? '🌐 Bahasa: ID' : '🌐 Language: EN';
+        startLangBtn.setAttribute('aria-label', isID ? 'Ganti Bahasa ke Inggris' : 'Switch Language to Indonesian');
+
+        const startSoundBtn = document.getElementById('startSoundBtn');
+        startSoundBtn.innerHTML = `${state.sound ? SPEAKER_ON_SVG : SPEAKER_OFF_SVG}<span>${isID ? (state.sound ? 'Suara: Nyala' : 'Suara: Mati') : (state.sound ? 'Sound: On' : 'Sound: Off')}</span>`;
+        startSoundBtn.classList.toggle('is-muted', !state.sound);
+        startSoundBtn.setAttribute('aria-pressed', state.sound ? 'true' : 'false');
+        startSoundBtn.setAttribute('aria-label', isID ? (state.sound ? 'Matikan Suara' : 'Nyalakan Suara') : (state.sound ? 'Mute Sound' : 'Unmute Sound'));
+
+        document.getElementById('startLblName').textContent = isID ? 'Nama Anak' : "Child's Name";
+        document.getElementById('startNameInput').placeholder = isID
+          ? 'Masukkan nama anak...'
+          : "Enter child's name...";
+
+        document.getElementById('startLblRange').textContent = isID
+          ? 'Rentang Angka Soal'
+          : 'Question Number Range';
+        document.getElementById('startRangeCaption').textContent = isID
+          ? 'Orang tua dapat memilih lebih dari satu rentang angka sekaligus.'
+          : 'Parents can select multiple number ranges at once.';
+
+        document.querySelectorAll('#startRangePins .range-pin').forEach((btn) => {
+          const isSelected = state.activeRanges.includes(btn.dataset.range);
+          btn.classList.toggle('selected', isSelected);
+          btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+        });
+
+        document.getElementById('startPlayBtn').textContent = isID
+          ? '🎂 Mulai Buat Kue!'
+          : '🎂 Start Building!';
+      }
+
       function render() {
         const isID = state.lang === 'id';
         const appRoot = document.getElementById('appRoot');
+        syncStartScreenUI();
         const wasCompleted = appRoot.classList.contains('is-completed');
         appRoot.classList.toggle('is-completed', state.completed);
         if (wasCompleted !== state.completed) {
@@ -4079,6 +4341,7 @@
 
       function resetGame() {
         clearQuizOverlay();
+        state.started = false;
         state.step = 0;
         lastRenderedStep = -1;
         state.completed = false;
@@ -4104,12 +4367,77 @@
           t.topping = null;
           t.unlocked = i === 0;
         });
+        const startNameInput = document.getElementById('startNameInput');
+        if (startNameInput) startNameInput.value = state.childName;
         rebuildCake();
         render();
       }
 
       // ==================== EVENT BINDINGS & ZERO-CRASH BOOT ====================
       function bindUIEvents() {
+        // Start / Setup screen controls
+        const startNameInput = document.getElementById('startNameInput');
+        if (startNameInput) startNameInput.value = state.childName;
+
+        document.getElementById('startLangBtn').onclick = () => {
+          state.lang = state.lang === 'id' ? 'en' : 'id';
+          savePrefs();
+          playPop();
+          render();
+        };
+
+        document.getElementById('startSoundBtn').onclick = () => {
+          state.sound = !state.sound;
+          savePrefs();
+          if (state.sound) playPop();
+          render();
+        };
+
+        document.querySelectorAll('#startRangePins .range-pin').forEach((btn) => {
+          btn.onclick = () => {
+            const val = btn.dataset.range;
+            if (state.activeRanges.includes(val)) {
+              if (state.activeRanges.length > 1) {
+                state.activeRanges = state.activeRanges.filter((r) => r !== val);
+              }
+            } else {
+              state.activeRanges = [...state.activeRanges, val];
+            }
+            savePrefs();
+            playPop();
+            render();
+          };
+        });
+
+        function startGame() {
+          const entered = startNameInput ? startNameInput.value.trim().slice(0, 24) : '';
+          state.childName = entered || 'Nayra';
+          if (startNameInput) startNameInput.value = state.childName;
+          if (!state.activeRanges.length) state.activeRanges = ['6-10'];
+          state.started = true;
+          state.quiz = null;
+          state.selectedAnswer = null;
+          state.quizWrong = false;
+          state.litItems.clear();
+          savePrefs();
+          ensureAudio();
+          playConfirm();
+          render();
+          updateCameraForViewport();
+          rebuildCake();
+          requestAnimationFrame(() => updateCameraForViewport());
+        }
+
+        document.getElementById('startPlayBtn').onclick = startGame;
+        if (startNameInput) {
+          startNameInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              startGame();
+            }
+          });
+        }
+
         document.getElementById('backBtn').onclick = () => {
           clearQuizOverlay();
           if (state.completed) {
