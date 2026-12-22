@@ -1,0 +1,3602 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Kue Bertingkat - 3D Isometric Cake Builder</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='10' y='34' width='44' height='20' rx='6' fill='%23E83878'/%3E%3Crect x='16' y='20' width='32' height='16' rx='5' fill='%23F5B700'/%3E%3Crect x='29' y='9' width='6' height='12' rx='2' fill='%23FF595E'/%3E%3Ccircle cx='32' cy='7' r='4' fill='%23FFCA3A'/%3E%3C/svg%3E" />
+  <!-- Load Three.js r128 safely with fallback flag so UI never crashes -->
+  <script>
+    window.__THREE_LOAD_FAILED = false;
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="window.__THREE_LOAD_FAILED = true;"></script>
+  <style>
+    :root {
+      --bg-beige: #efe5d6;
+      --bg-beige-deep: #e4d4be;
+      --card-bg: rgba(255, 250, 242, 0.96);
+      --ink: #2b2118;
+      --muted: #6b5340;
+      --caption: #7a624f;
+      --accent: #b85d3b;
+      --accent-hover: #9e4b2d;
+      --accent-soft: #f6e1d5;
+      --accent-strong: #c92a2a;
+      --success: #1f8a5b;
+      --success-hover: #176e47;
+      --border: #dccab4;
+      --shadow: 0 6px 20px rgba(64, 42, 24, 0.10);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input {
+      user-select: text;
+    }
+
+    html, body {
+      height: 100vh;
+      height: 100dvh;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      background-color: var(--bg-beige);
+      background-image:
+        radial-gradient(circle at 22px 22px, rgba(184, 93, 59, 0.085) 2.5px, transparent 3px),
+        radial-gradient(circle at 64px 64px, rgba(58, 117, 82, 0.085) 2.5px, transparent 3px),
+        radial-gradient(circle at 64px 22px, rgba(214, 158, 66, 0.075) 2px, transparent 2.5px),
+        radial-gradient(circle at 22px 64px, rgba(168, 86, 118, 0.065) 2px, transparent 2.5px),
+        linear-gradient(180deg, var(--bg-beige) 0%, var(--bg-beige-deep) 100%);
+      background-size: 86px 86px, 86px 86px, 86px 86px, 86px 86px, 100% 100%;
+    }
+
+    .app {
+      height: 100vh;
+      height: 100dvh;
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      padding: 6px 8px calc(env(safe-area-inset-bottom, 0px) + 12px);
+      gap: 5px;
+      overflow: hidden;
+    }
+
+    /* Fixed Top Header Bar */
+    header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 5px 10px;
+      gap: 6px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(64, 42, 24, 0.06);
+      z-index: 10;
+    }
+
+    .brand {
+      font-size: clamp(0.84rem, 3.6vw, 1.08rem);
+      font-weight: 800;
+      line-height: 1.15;
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--ink);
+    }
+
+    .controls {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    button {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--ink);
+      border-radius: 9px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-family: inherit;
+      transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    button:focus-visible,
+    .plate-card:focus-visible,
+    .count-token:focus-visible,
+    .tf-dot:focus-visible {
+      outline: 3px solid rgba(184, 93, 59, 0.55);
+      outline-offset: 2px;
+    }
+
+    button:active {
+      transform: scale(0.95);
+    }
+
+    .hdr-btn {
+      height: 30px;
+      min-width: 28px;
+      padding: 0 6px;
+      font-size: 0.74rem;
+      border-radius: 9px;
+    }
+
+    @media (max-width: 400px) {
+      .foto-label {
+        display: none;
+      }
+    }
+
+    /* Animated Progress Bar */
+    .progress-wrap {
+      height: 5px;
+      flex-shrink: 0;
+      background: rgba(184, 93, 59, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #d88255, #b85d3b);
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* 3D Cake Stage */
+    .stage-wrap {
+      flex: 0 0 28%;
+      min-height: 130px;
+      position: relative;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background-color: #f4eadb;
+      background-image:
+        radial-gradient(circle at 22px 22px, rgba(184, 93, 59, 0.075) 2.2px, transparent 2.8px),
+        radial-gradient(circle at 64px 64px, rgba(58, 117, 82, 0.075) 2.2px, transparent 2.8px),
+        radial-gradient(circle at 50% 44%, #faf4e8 0%, #e7d7c0 100%);
+      background-size: 86px 86px, 86px 86px, 100% 100%;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: flex 0.32s ease;
+    }
+
+    .floating-back-btn,
+    .floating-skip-btn {
+      position: absolute;
+      top: 8px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      z-index: 6;
+      background: rgba(255, 250, 242, 0.94);
+      border: 1.5px solid var(--border);
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--ink);
+      box-shadow: 0 2px 8px rgba(64, 42, 24, 0.12);
+      padding: 0;
+    }
+    .floating-back-btn {
+      left: 8px;
+    }
+    .floating-skip-btn {
+      right: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: none;
+    }
+    .floating-skip-btn.visible {
+      display: inline-flex;
+    }
+    .floating-back-btn:disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .child-badge {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 250, 242, 0.95);
+      border: 1px solid var(--border);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: clamp(0.72rem, 2.8vw, 0.86rem);
+      font-weight: 800;
+      color: var(--ink);
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 2px 6px rgba(64, 42, 24, 0.08);
+      z-index: 4;
+      max-width: calc(100% - 96px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .drag-hint {
+      position: absolute;
+      bottom: 5px;
+      right: 8px;
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: rgba(64, 42, 24, 0.56);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    canvas#cakeCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    canvas#cakeCanvas:active {
+      cursor: grabbing;
+    }
+
+    /* Right / Bottom Column */
+    .right-col {
+      flex: 1 1 auto;
+      min-height: 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* Focused Step Panel */
+    .panel {
+      flex: 1 1 auto;
+      min-height: 0;
+      position: relative;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 7px 9px;
+      gap: 4px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Big Visual Feedback Overlay (✓ Correct / ✗ Try Again) */
+    .quiz-feedback-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: rgba(255, 250, 242, 0.84);
+      backdrop-filter: blur(2px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+    .quiz-feedback-overlay.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .feedback-badge {
+      width: 94px;
+      height: 94px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.3rem;
+      font-weight: 900;
+      color: #ffffff;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
+    }
+    .feedback-badge.correct {
+      background: linear-gradient(135deg, #27ae60, #198754);
+      animation: popCorrect 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .feedback-badge.wrong {
+      background: linear-gradient(135deg, #e74c3c, #c0392b);
+      animation: shakeWrong 0.38s ease;
+    }
+    .feedback-label {
+      font-size: 1.05rem;
+      font-weight: 900;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: #ffffff;
+      box-shadow: 0 3px 10px rgba(64, 42, 24, 0.12);
+    }
+    .feedback-label.correct {
+      color: #198754;
+    }
+    .feedback-label.wrong {
+      color: #c0392b;
+    }
+    @keyframes popCorrect {
+      0% { transform: scale(0.4); opacity: 0; }
+      70% { transform: scale(1.14); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-7px); }
+      80% { transform: translateX(7px); }
+    }
+
+    .panel-head {
+      flex-shrink: 0;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 2px;
+    }
+
+    .step-meta {
+      font-size: clamp(0.66rem, 2.4vw, 0.75rem);
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .step-title {
+      font-size: clamp(0.92rem, 3.6vw, 1.15rem);
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.2;
+      margin: 2px 0 3px;
+      text-align: center;
+    }
+
+    .compare-lead {
+      display: block;
+      font-size: clamp(0.8rem, 3.1vw, 0.94rem);
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .compare-keyword {
+      display: block;
+      font-size: clamp(1.16rem, 5vw, 1.5rem);
+      font-weight: 900;
+      color: var(--accent-strong);
+      letter-spacing: 0.02em;
+      margin-top: 2px;
+    }
+
+    /* Safe Scroll Wrapper */
+    .step-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .step-inner {
+      margin: auto 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 1px 0;
+    }
+
+    .panel-actions {
+      flex-shrink: 0;
+      padding-top: 3px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      width: 100%;
+    }
+    .panel-actions:empty {
+      display: none;
+    }
+
+    /* 3x2 and 2x2 Selection Grids */
+    .options-grid-3x2 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      width: 100%;
+    }
+
+    .options-grid-2x2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+      max-width: 380px;
+    }
+
+    .option-btn {
+      padding: 6px 4px 5px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: #ffffff;
+      min-height: clamp(68px, 9.8dvh, 90px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      box-shadow: 0 2px 6px rgba(64, 42, 24, 0.05);
+      overflow: hidden;
+    }
+
+    .option-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2.5px rgba(184, 93, 59, 0.25);
+    }
+
+    .option-svg {
+      width: clamp(44px, 12vw, 60px);
+      height: clamp(44px, 12vw, 60px);
+      display: block;
+      pointer-events: none;
+      filter: drop-shadow(0 2px 3px rgba(64, 42, 24, 0.14));
+    }
+
+    .option-caption {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--caption);
+      line-height: 1.1;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    /* Affirmation / Approval Button */
+    .confirm-btn {
+      background: var(--success);
+      color: #ffffff;
+      border-color: var(--success);
+      padding: 0 24px;
+      height: clamp(38px, 5.2dvh, 46px);
+      font-size: clamp(0.88rem, 3.6vw, 1.02rem);
+      font-weight: 800;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(31, 138, 91, 0.28);
+      min-width: 136px;
+    }
+    .confirm-btn:hover:not(:disabled) {
+      background: var(--success-hover);
+    }
+    .confirm-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+      padding: 8px 16px;
+      border-radius: 11px;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--ink);
+      border-color: var(--border);
+      padding: 8px 16px;
+      border-radius: 11px;
+    }
+
+    /* Answer Buttons */
+    .answer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+
+    .answer-btn {
+      font-size: clamp(1.5rem, 5.4vw, 2rem);
+      font-weight: 900;
+      min-height: clamp(50px, 7.2dvh, 64px);
+      padding: 4px;
+      border-radius: 14px;
+      border: 2.5px solid var(--border);
+      background: #ffffff;
+      color: var(--ink);
+      box-shadow: 0 2px 6px rgba(64, 42, 24, 0.08);
+    }
+    .answer-btn:hover {
+      border-color: var(--accent);
+      background: #fff9f2;
+    }
+    .answer-btn.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #7a2e14;
+      box-shadow: 0 0 0 3px rgba(184, 93, 59, 0.25);
+      transform: translateY(-1px);
+    }
+
+    /* Math Visual Box */
+    .quiz-box {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 5px;
+      background: #fdf6ec;
+      border-radius: 14px;
+      border: 1.5px dashed var(--border);
+    }
+
+    /* Consistent Tracker Grid */
+    .tracker-rows {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      width: 100%;
+    }
+    .tracker-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 5px;
+      width: 100%;
+    }
+    .tracker-grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 4px;
+      width: 100%;
+      max-width: 340px;
+      justify-items: center;
+      align-items: center;
+    }
+
+    .count-token {
+      width: clamp(46px, min(16vw, 7.8dvh), 64px);
+      height: clamp(46px, min(16vw, 7.8dvh), 64px);
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.2px solid #d9825b;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 2px 5px rgba(64, 42, 24, 0.10);
+      flex-shrink: 0;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, background-color 0.16s ease, border-color 0.16s ease;
+    }
+    .count-token.compact-11-20 {
+      width: clamp(34px, min(13vw, 5.4dvh), 48px);
+      height: clamp(34px, min(13vw, 5.4dvh), 48px);
+      padding: 3px;
+    }
+    .count-token.plate-size {
+      width: clamp(38px, min(13.8vw, 6.2dvh), 54px);
+      height: clamp(38px, min(13.8vw, 6.2dvh), 54px);
+      padding: 3.5px;
+    }
+    .count-token.plate-size.compact-11-20 {
+      width: clamp(29px, min(11.4vw, 4.4dvh), 42px);
+      height: clamp(29px, min(11.4vw, 4.4dvh), 42px);
+      padding: 2.5px;
+    }
+    .count-token svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+    .count-token.counted {
+      background: radial-gradient(circle, #fff9c4 0%, #c8f7dc 100%);
+      border-color: #1f8a5b;
+      box-shadow: 0 0 0 3.5px rgba(255, 202, 58, 0.72), 0 0 12px rgba(31, 138, 91, 0.45);
+      transform: scale(1.08);
+    }
+
+    /* Strictly Vertical Stacked Comparison Plates (Atas-Bawah) */
+    .plates-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+    }
+    .plate-card {
+      width: 100%;
+      padding: 6px 8px;
+      background: #ffffff;
+      border: 2.5px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 2px 8px rgba(64, 42, 24, 0.06);
+      transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .plate-card:hover {
+      border-color: var(--accent);
+    }
+    .plate-card.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(184, 93, 59, 0.25);
+    }
+    .plate-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .plate-label {
+      font-size: clamp(0.76rem, 3vw, 0.88rem);
+      font-weight: 800;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .plate-radio {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      background: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+    .plate-card.selected .plate-radio {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* Extra-Large Tappable Ten-Frame & Double Ten-Frame */
+    .ten-frames-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+    .ten-frame {
+      display: grid;
+      grid-template-columns: repeat(5, clamp(50px, 14.5vw, 66px));
+      gap: 4px;
+      padding: 6px;
+      background: #ffffff;
+      border: 2.5px solid #c5ae93;
+      border-radius: 14px;
+      box-shadow: 0 2px 8px rgba(64, 42, 24, 0.08);
+    }
+    .ten-frame.double {
+      grid-template-columns: repeat(5, clamp(38px, 11.2vw, 52px));
+      gap: 3px;
+      padding: 5px;
+      border-radius: 12px;
+    }
+    .tf-cell {
+      width: clamp(50px, 14.5vw, 66px);
+      height: clamp(50px, 14.5vw, 66px);
+      border: 2px solid #dfd0bc;
+      border-radius: 10px;
+      background: #fffcf7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ten-frame.double .tf-cell {
+      width: clamp(38px, 11.2vw, 52px);
+      height: clamp(38px, 11.2vw, 52px);
+      border-radius: 8px;
+    }
+    .tf-dot {
+      width: 76%;
+      height: 76%;
+      border-radius: 50%;
+      background: var(--dot-bg, radial-gradient(circle at 32% 32%, #34b399 0%, #177865 100%));
+      border: 2.2px solid var(--dot-border, #0f5446);
+      box-shadow: 0 2px 5px rgba(15, 84, 70, 0.28);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+    .tf-dot:active {
+      transform: scale(1.14);
+    }
+    .tf-dot.counted {
+      background: radial-gradient(circle at 32% 32%, #fff59d 0%, #27ae60 100%);
+      border-color: #145a32;
+      box-shadow: 0 0 0 4px rgba(255, 202, 58, 0.78), 0 0 12px rgba(31, 138, 91, 0.5);
+      transform: scale(1.08);
+    }
+
+    /* Missing Number Sequence */
+    .seq-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .seq-chip {
+      min-width: clamp(42px, 12vw, 54px);
+      height: clamp(42px, 12vw, 54px);
+      padding: 0 8px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 2.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: clamp(1.15rem, 4.8vw, 1.45rem);
+    }
+    .seq-chip.blank {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .quiz-action-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .feedback {
+      font-size: clamp(0.74rem, 3vw, 0.84rem);
+      font-weight: 800;
+      color: var(--accent-strong);
+      text-align: center;
+      min-height: 1.1em;
+    }
+
+    /* Always-Visible Center-Aligned Parental Guide */
+    .parent-guide {
+      flex-shrink: 0;
+      text-align: center;
+      font-size: clamp(0.71rem, 1.8vw, 0.85rem);
+      line-height: 1.32;
+      padding: 2px 10px;
+      margin-bottom: 4px;
+      color: #6b5340;
+    }
+    .parent-guide strong {
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    /* ==================== FINAL CELEBRATION MODE (MAXIMIZED CAKE VIEW) ==================== */
+    .app.is-completed .stage-wrap {
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+    .app.is-completed .right-col {
+      flex: 0 0 auto;
+    }
+    .app.is-completed .panel {
+      flex: 0 0 auto;
+      padding: 8px 10px;
+      gap: 0;
+      background: rgba(255, 250, 242, 0.94);
+    }
+    .app.is-completed .panel-head {
+      display: none;
+    }
+    .app.is-completed .step-scroll {
+      overflow: visible;
+    }
+    .app.is-completed .step-inner {
+      padding: 0;
+    }
+    .app.is-completed .parent-guide {
+      display: none;
+    }
+    .celebration-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 440px;
+      padding: 4px 0;
+    }
+    .celebration-btn {
+      font-weight: 800;
+      border: 2px solid var(--border);
+      box-shadow: 0 3px 10px rgba(64, 42, 24, 0.08);
+    }
+    .celebration-btn.blow {
+      width: min(100%, 360px);
+      min-height: 76px;
+      padding: 16px 32px;
+      font-size: clamp(1.4rem, 5vw, 1.9rem);
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ffb703 0%, #fb8500 100%);
+      border-color: #d96b00;
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(102, 45, 0, 0.35);
+      box-shadow: 0 6px 18px rgba(251, 133, 0, 0.34);
+    }
+    .celebration-btn.blow:hover {
+      background: linear-gradient(135deg, #ffc324 0%, #ff9505 100%);
+    }
+    .celebration-btn.replay {
+      width: auto;
+      min-height: 40px;
+      padding: 9px 18px;
+      font-size: clamp(0.86rem, 3.2vw, 0.94rem);
+      border-radius: 11px;
+      background: #ffffff;
+      border-color: var(--border);
+      color: var(--muted);
+    }
+    .celebration-btn.replay:hover {
+      background: #fdf6ec;
+      border-color: var(--accent);
+      color: var(--ink);
+    }
+
+    /* Parent Settings Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(34, 24, 16, 0.50);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 60;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal {
+      width: min(400px, 100%);
+      background: var(--card-bg);
+      border-radius: 18px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal h3 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+    .modal label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      color: var(--ink);
+    }
+    .modal label.row {
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+    .modal input[type="text"] {
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-size: 0.94rem;
+      background: #ffffff;
+      font-family: inherit;
+      color: var(--ink);
+    }
+    .pin-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+    .range-pin {
+      padding: 9px 8px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .range-pin.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #7a2e14;
+    }
+
+    /* ==================== RESPONSIVE BREAKPOINTS ==================== */
+    @media (min-width: 400px) and (max-width: 599px) and (min-height: 581px) {
+      .app {
+        padding: 8px 10px calc(env(safe-area-inset-bottom, 0px) + 12px);
+        gap: 6px;
+      }
+      .stage-wrap {
+        flex: 0 0 29%;
+      }
+      .hdr-btn {
+        height: 32px;
+        padding: 0 8px;
+        font-size: 0.78rem;
+      }
+    }
+
+    @media (orientation: landscape) and (max-height: 580px) {
+      .app {
+        padding: 4px 10px calc(env(safe-area-inset-bottom, 0px) + 12px);
+        gap: 5px;
+      }
+      header {
+        padding: 3px 10px;
+      }
+      .hdr-btn {
+        height: 28px;
+        min-width: 28px;
+      }
+      .workspace {
+        flex-direction: row;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .stage-wrap {
+        flex: 0 0 46%;
+        height: 100%;
+        min-height: 0;
+      }
+      .right-col {
+        flex: 1 1 54%;
+        height: 100%;
+      }
+      .panel {
+        padding: 6px 10px;
+        gap: 4px;
+      }
+      .option-btn {
+        min-height: 56px;
+        padding: 3px;
+      }
+      .option-svg {
+        width: 38px;
+        height: 38px;
+      }
+      .answer-btn {
+        min-height: 38px;
+        font-size: 1.2rem;
+      }
+      .confirm-btn {
+        height: 34px;
+        font-size: 0.84rem;
+      }
+      .parent-guide {
+        font-size: 0.68rem;
+        margin-bottom: 2px;
+        padding: 1px 4px;
+      }
+      .app.is-completed .workspace {
+        flex-direction: column;
+      }
+      .app.is-completed .stage-wrap {
+        flex: 1 1 auto;
+        width: 100%;
+        height: auto;
+      }
+      .app.is-completed .right-col {
+        flex: 0 0 auto;
+        width: 100%;
+        height: auto;
+      }
+    }
+
+    @media (min-width: 600px) and (max-width: 899px) and (min-height: 581px) {
+      .app {
+        max-width: 740px;
+        padding: 12px 16px calc(env(safe-area-inset-bottom, 0px) + 12px);
+        gap: 10px;
+      }
+      header {
+        padding: 8px 14px;
+      }
+      .hdr-btn {
+        height: 36px;
+        min-width: 36px;
+        padding: 0 11px;
+        font-size: 0.86rem;
+      }
+      .workspace {
+        gap: 10px;
+      }
+      .stage-wrap {
+        flex: 0 0 34%;
+      }
+      .panel {
+        padding: 14px 18px;
+        gap: 10px;
+      }
+      .options-grid-3x2 {
+        gap: 12px;
+        max-width: 580px;
+      }
+      .option-btn {
+        min-height: 92px;
+        padding: 8px 6px;
+      }
+      .option-svg {
+        width: 62px;
+        height: 62px;
+      }
+      .plates-stack {
+        max-width: 560px;
+        gap: 10px;
+      }
+      .answer-grid {
+        max-width: 520px;
+        gap: 12px;
+      }
+    }
+
+    @media (min-width: 900px) and (min-height: 581px) {
+      .app {
+        max-width: 1180px;
+        padding: 14px 20px calc(env(safe-area-inset-bottom, 0px) + 16px);
+        gap: 12px;
+      }
+      header {
+        padding: 8px 16px;
+      }
+      .brand {
+        font-size: 1.12rem;
+      }
+      .hdr-btn {
+        height: 36px;
+        min-width: 36px;
+        padding: 0 12px;
+        font-size: 0.88rem;
+      }
+      .workspace {
+        flex-direction: row;
+        align-items: stretch;
+        gap: 16px;
+      }
+      .stage-wrap {
+        flex: 0 0 50%;
+        height: 100%;
+        min-height: 0;
+      }
+      .right-col {
+        flex: 1 1 50%;
+        height: 100%;
+        gap: 8px;
+      }
+      .panel {
+        padding: 18px 22px;
+        gap: 12px;
+      }
+      .options-grid-3x2 {
+        gap: 12px;
+      }
+      .option-btn {
+        min-height: 96px;
+        padding: 8px 6px;
+      }
+      .option-svg {
+        width: 64px;
+        height: 64px;
+      }
+      .plates-stack {
+        gap: 10px;
+      }
+      .answer-grid {
+        gap: 12px;
+      }
+      .confirm-btn {
+        height: 48px;
+        font-size: 1.02rem;
+      }
+      .app.is-completed .workspace {
+        flex-direction: column;
+        gap: 10px;
+      }
+      .app.is-completed .stage-wrap {
+        flex: 1 1 auto;
+        width: 100%;
+        height: auto;
+      }
+      .app.is-completed .right-col {
+        flex: 0 0 auto;
+        width: 100%;
+        height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="appRoot">
+    <!-- Fixed Header -->
+    <header>
+      <div class="brand" id="brandTitle">Kue Buatan Nayra</div>
+      <div class="controls">
+        <button type="button" id="fsBtn" class="hdr-btn" title="Fullscreen" aria-label="Fullscreen">⛶</button>
+        <button type="button" id="langBtn" class="hdr-btn" aria-label="Language">ID</button>
+        <button type="button" id="soundBtn" class="hdr-btn" aria-label="Sound"></button>
+        <button type="button" id="photoBtn" class="hdr-btn" aria-label="Photo">📷<span class="foto-label"> Foto</span></button>
+        <button type="button" id="settingsBtn" class="hdr-btn" title="Settings" aria-label="Settings">⚙️</button>
+      </div>
+    </header>
+
+    <!-- Progress Bar -->
+    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+    <!-- Main Workspace -->
+    <main class="workspace" id="workspaceRoot">
+      <!-- 3D Isometric Cake Stage -->
+      <section class="stage-wrap" id="stageWrap">
+        <button type="button" id="backBtn" class="floating-back-btn" aria-label="Back">←</button>
+        <button type="button" id="skipBtn" class="floating-skip-btn" title="Lewati Soal" aria-label="Skip">⏭</button>
+        <div class="child-badge" id="childBadge">Nayra</div>
+        <canvas id="cakeCanvas"></canvas>
+        <div class="drag-hint" id="dragHint">↔ Geser untuk putar</div>
+      </section>
+
+      <!-- Selection / Quiz Panel + Parental Guide -->
+      <div class="right-col">
+        <section class="panel">
+          <div class="quiz-feedback-overlay" id="quizOverlay"></div>
+
+          <div class="panel-head">
+            <div class="step-meta" id="stepMeta">TINGKAT 1 • LANGKAH 1 / 30</div>
+            <h2 class="step-title" id="stepTitle">Pilih bentuk kue</h2>
+          </div>
+
+          <div class="step-scroll">
+            <div class="step-inner" id="stepInner"></div>
+          </div>
+
+          <div class="panel-actions" id="panelActions"></div>
+        </section>
+
+        <div class="parent-guide" id="parentGuide"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Parent Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <h3 id="settingsHeading">Pengaturan Orang Tua</h3>
+      <label>
+        <span id="lblName">Nama Anak</span>
+        <input id="childNameInput" type="text" value="Nayra" maxlength="24" />
+      </label>
+      <label>
+        <span id="lblRange">Rentang Angka Soal (bisa pilih lebih dari satu)</span>
+        <div class="pin-grid" id="rangePins">
+          <button type="button" class="range-pin" data-range="1-5">1 – 5</button>
+          <button type="button" class="range-pin" data-range="6-10">6 – 10</button>
+          <button type="button" class="range-pin" data-range="11-15">11 – 15</button>
+          <button type="button" class="range-pin" data-range="16-20">16 – 20</button>
+        </div>
+      </label>
+      <label class="row">
+        <input id="hardModeInput" type="checkbox" checked />
+        <span id="lblHard">Mode Tantangan (Perbandingan, Ten-Frame &amp; Urutan)</span>
+      </label>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+        <button type="button" id="closeSettingsBtn" class="btn-secondary">Batal</button>
+        <button type="button" id="saveSettingsBtn" class="btn-primary">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ==================== CONSTANTS & ASSETS ====================
+      const TIER_RADII = [1.70, 1.14, 0.72];
+      const TIER_HEIGHTS = [1.08, 1.04, 1.00];
+      const DEFAULT_BEIGE = '#E6D3B3';
+      const DEFAULT_BEIGE_SIDE = '#CEB58E';
+
+      const SPEAKER_ON_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>';
+      const SPEAKER_OFF_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+
+      // 6 Shapes (3x2 grid) with consistent 3D-shaded isometric inline SVGs (with vertical side walls)
+      const SHAPES = [
+        {
+          id: 'round',
+          label: { id: 'Bulat', en: 'Round' },
+          svg: '<svg class="option-svg" viewBox="0 0 64 64"><ellipse cx="32" cy="40" rx="22" ry="12" fill="#C9AE84" stroke="#8C6D46" stroke-width="1.8"/><rect x="10" y="24" width="44" height="16" fill="#C9AE84"/><line x1="10" y1="24" x2="10" y2="40" stroke="#8C6D46" stroke-width="1.8"/><line x1="54" y1="24" x2="54" y2="40" stroke="#8C6D46" stroke-width="1.8"/><ellipse cx="32" cy="24" rx="22" ry="12" fill="#F0DFC2" stroke="#8C6D46" stroke-width="1.8"/></svg>'
+        },
+        {
+          id: 'square',
+          label: { id: 'Kotak', en: 'Square' },
+          svg: '<svg class="option-svg" viewBox="0 0 64 64"><polygon points="10,27 32,39 32,53 10,41" fill="#C2A579" stroke="#8C6D46" stroke-width="1.8" stroke-linejoin="round"/><polygon points="54,27 32,39 32,53 54,41" fill="#D7BD95" stroke="#8C6D46" stroke-width="1.8" stroke-linejoin="round"/><polygon points="32,15 54,27 32,39 10,27" fill="#F0DFC2" stroke="#8C6D46" stroke-width="1.8" stroke-linejoin="round"/></svg>'
+        },
+        {
+          id: 'heart',
+          label: { id: 'Hati', en: 'Heart' },
+          svg: '<svg class="option-svg" viewBox="0 0 64 64"><path d="M10.5 23 L10.5 32 C10.5 40 18 47 32 55 C46 47 53.5 40 53.5 32 L53.5 23 Z" fill="#C9AE84" stroke="#8C6D46" stroke-width="1.8" stroke-linejoin="round"/><line x1="32" y1="45" x2="32" y2="55" stroke="#8C6D46" stroke-width="1.6"/><path d="M32 45 C14 35 9.5 26 10.5 20 C11.8 14 17 11 22 12 C27 13 30 16 32 19 C34 16 37 13 42 12 C47 11 52.2 14 53.5 20 C54.5 26 50 35 32 45 Z" fill="#F0DFC2" stroke="#8C6D46" stroke-width="1.8" stroke-linejoin="round"/></svg>'
+        },
+        {
+          id: 'star',
+          label: { id: 'Bintang', en: 'Star' },
+          svg: '<svg class="option-svg" viewBox="0 0 64 64"><polygon points="11,24 11,33 21,42 21,33" fill="#BFA277" stroke="#8C6D46" stroke-width="1.6" stroke-linejoin="round"/><polygon points="21,33 21,42 19,54 19,45" fill="#B5966A" stroke="#8C6D46" stroke-width="1.6" stroke-linejoin="round"/><polygon points="19,45 19,54 32,48 32,39" fill="#C9AE84" stroke="#8C6D46" stroke-width="1.6" stroke-linejoin="round"/><polygon points="32,39 32,48 45,54 45,45" fill="#D4BA91" stroke="#8C6D46" stroke-width="1.6" stroke-linejoin="round"/><polygon points="45,45 45,54 43,42 43,33" fill="#C2A579" stroke="#8C6D46" stroke-width="1.6" stroke-linejoin="round"/><polygon points="43,33 43,42 53,33 53,24" fill="#D9C098" stroke="#8C6D46" stroke-width="1.6" stroke-linejoin="round"/><path d="M32 10 L38.5 21.5 L53 24 L43 33 L45 45 L32 39 L19 45 L21 33 L11 24 L25.5 21.5 Z" fill="#F0DFC2" stroke="#8C6D46" stroke-width="1.8" stroke-linejoin="round"/></svg>'
+        },
+        {
+          id: 'pentagon',
+          label: { id: 'Segi Lima', en: 'Pentagon' },
+          svg: '<svg class="option-svg" viewBox="0 0 64 64"><polygon points="11,24 19,42 19,52 11,34" fill="#BFA277" stroke="#8C6D46" stroke-width="1.8" stroke-linejoin="round"/><polygon points="19,42 45,42 45,52 19,52" fill="#CEB389" stroke="#8C6D46" stroke-width="1.8" stroke-linejoin="round"/><polygon points="45,42 53,24 53,34 45,52" fill="#DBC29B" stroke="#8C6D46" stroke-width="1.8" stroke-linejoin="round"/><polygon points="32,12 53,24 45,42 19,42 11,24" fill="#F0DFC2" stroke="#8C6D46" stroke-width="1.8" stroke-linejoin="round"/></svg>'
+        },
+        {
+          id: 'hex',
+          label: { id: 'Segi Enam', en: 'Hexagon' },
+          svg: '<svg class="option-svg" viewBox="0 0 64 64"><polygon points="9,27 20,41 20,51 9,37" fill="#BFA277" stroke="#8C6D46" stroke-width="1.8" stroke-linejoin="round"/><polygon points="20,41 44,41 44,51 20,51" fill="#CEB389" stroke="#8C6D46" stroke-width="1.8" stroke-linejoin="round"/><polygon points="44,41 55,27 55,37 44,51" fill="#DBC29B" stroke="#8C6D46" stroke-width="1.8" stroke-linejoin="round"/><polygon points="20,13 44,13 55,27 44,41 20,41 9,27" fill="#F0DFC2" stroke="#8C6D46" stroke-width="1.8" stroke-linejoin="round"/></svg>'
+        }
+      ];
+
+      // 6 Ultra-Saturated Flavors (Pink Strawberry & Deep Maroon Red Velvet matched on 3D & Icon)
+      const FLAVORS = [
+        { id: 'choco', color: '#4A230F', light: '#6B361B', side: '#331708', label: { id: 'Cokelat', en: 'Chocolate' } },
+        { id: 'matcha', color: '#167A34', light: '#28A64D', side: '#0D5623', label: { id: 'Matcha', en: 'Matcha' } },
+        { id: 'strawberry', color: '#E83878', light: '#FF6AA0', side: '#BA2359', label: { id: 'Stroberi', en: 'Strawberry' } },
+        { id: 'berry', color: '#5D1BA8', light: '#7E35D1', side: '#411178', label: { id: 'Beri Ungu', en: 'Berry' } },
+        { id: 'lemon', color: '#E2A300', light: '#FFC324', side: '#B38000', label: { id: 'Lemon', en: 'Lemon' } },
+        { id: 'redvelvet', color: '#730C1A', light: '#99182A', side: '#4D0610', label: { id: 'Red Velvet', en: 'Red Velvet' } }
+      ];
+
+      // 4 Glossy Fillings
+      const FILLINGS = [
+        { id: 'strawberry_jam', color: '#C41230', shine: '#FF758F', label: { id: 'Selai Stroberi', en: 'Strawberry Jam' } },
+        { id: 'caramel', color: '#C46B10', shine: '#FFBD69', label: { id: 'Karamel', en: 'Caramel' } },
+        { id: 'milk_cream', color: '#FFF4DE', shine: '#FFFFFF', label: { id: 'Krim Susu', en: 'Milk Cream' } },
+        { id: 'choco_ganache', color: '#2D1307', shine: '#70422D', label: { id: 'Cokelat Ganache', en: 'Choco Ganache' } }
+      ];
+
+      // 6 Piped Cream Styles (Richer, Deeper High-Contrast Colors)
+      const CREAMS = [
+        { id: 'vanilla', color: '#FFF8EB', shade: '#E6D6BC', label: { id: 'Vanila', en: 'Vanilla' } },
+        { id: 'strawberry', color: '#F23A78', shade: '#C41D57', label: { id: 'Stroberi', en: 'Strawberry' } },
+        { id: 'matcha', color: '#1A8539', shade: '#0F5E26', label: { id: 'Matcha', en: 'Matcha' } },
+        { id: 'choco', color: '#2B1105', shade: '#170802', label: { id: 'Cokelat', en: 'Chocolate' } },
+        { id: 'sky', color: '#1982C4', shade: '#0E5A8A', label: { id: 'Biru Langit', en: 'Sky Blue' } },
+        { id: 'lemon', color: '#F5B700', shade: '#C78F00', label: { id: 'Kuning Lemon', en: 'Lemon' } }
+      ];
+
+      // 6 Sculpted Toppings
+      const TOPPINGS = [
+        { id: 'strawberry', color: '#D91636', highlight: '#FF758F', label: { id: 'Stroberi', en: 'Strawberry' } },
+        { id: 'blueberry', color: '#3229A8', highlight: '#7D83FF', label: { id: 'Bluberi', en: 'Blueberry' } },
+        { id: 'cherry', color: '#D90429', highlight: '#FF8FA3', label: { id: 'Ceri', en: 'Cherry' } },
+        { id: 'macaron', color: '#FF5C8A', highlight: '#FFB3C8', label: { id: 'Makaron', en: 'Macaron' } },
+        { id: 'chocochip', color: '#3B1C0A', highlight: '#8C4D2B', label: { id: 'Cokelat Chip', en: 'Choco Chips' } },
+        { id: 'sprinkles', color: '#FFBE0B', highlight: '#FFF3B0', label: { id: 'Meses Pelangi', en: 'Sprinkles' } }
+      ];
+
+      function makeFlavorSvg(f) {
+        return `<svg class="option-svg" viewBox="0 0 64 64">
+          <ellipse cx="32" cy="42" rx="22" ry="11" fill="${f.color}" stroke="rgba(0,0,0,0.28)" stroke-width="1.6"/>
+          <rect x="10" y="24" width="44" height="18" fill="${f.color}"/>
+          <line x1="10" y1="24" x2="10" y2="42" stroke="rgba(0,0,0,0.28)" stroke-width="1.6"/>
+          <line x1="54" y1="24" x2="54" y2="42" stroke="rgba(0,0,0,0.28)" stroke-width="1.6"/>
+          <ellipse cx="32" cy="24" rx="22" ry="11" fill="${f.light}" stroke="rgba(0,0,0,0.28)" stroke-width="1.6"/>
+          <ellipse cx="26" cy="21" rx="8" ry="3.2" fill="rgba(255,255,255,0.24)"/>
+        </svg>`;
+      }
+
+      function makeFillingSvg(f) {
+        return `<svg class="option-svg" viewBox="0 0 64 64">
+          <path d="M32 9 C32 9 14 29 14 41 C14 51 22 57 32 57 C42 57 50 51 50 41 C50 29 32 9 32 9 Z" fill="${f.color}" stroke="rgba(0,0,0,0.28)" stroke-width="1.8"/>
+          <ellipse cx="24" cy="38" rx="4.5" ry="9" transform="rotate(-16 24 38)" fill="${f.shine}" opacity="0.65"/>
+          <circle cx="23" cy="28" r="2.3" fill="${f.shine}" opacity="0.8"/>
+        </svg>`;
+      }
+
+      function makeCreamSvg(c) {
+        return `<svg class="option-svg" viewBox="0 0 64 64">
+          <ellipse cx="32" cy="45" rx="20" ry="9" fill="${c.shade}" stroke="rgba(0,0,0,0.22)" stroke-width="1.5"/>
+          <ellipse cx="32" cy="42" rx="19" ry="8.5" fill="${c.color}" stroke="rgba(0,0,0,0.2)" stroke-width="1.4"/>
+          <ellipse cx="32" cy="33" rx="14" ry="7" fill="${c.color}" stroke="rgba(0,0,0,0.2)" stroke-width="1.4"/>
+          <path d="M22 30 C23 19 30 13 33 10 C35 16 42 20 42 30 Z" fill="${c.color}" stroke="rgba(0,0,0,0.2)" stroke-width="1.4" stroke-linejoin="round"/>
+        </svg>`;
+      }
+
+      // Crisp Custom Inline SVGs for Toppings & Math Counting Icons
+      const ICON_SVGS = {
+        strawberry: '<svg viewBox="0 0 36 36"><path d="M18 33 C11.5 31.5 6 23.5 6.8 15.8 C7.5 10.5 12.2 8.8 18 9.2 C23.8 8.8 28.5 10.5 29.2 15.8 C30 23.5 24.5 31.5 18 33 Z" fill="#D91636" stroke="#8C0B20" stroke-width="1.6"/><ellipse cx="12.5" cy="15.5" rx="2.3" ry="4.4" transform="rotate(-18 12.5 15.5)" fill="#FF6B81" opacity="0.55"/><path d="M18 4.2 L18 9.5" stroke="#146B2E" stroke-width="2.2" stroke-linecap="round"/><path d="M18 9.2 L12.5 6.8 L14.6 10.8 L9.2 11.4 L14.2 13.4 L18 11.2 L21.8 13.4 L26.8 11.4 L21.4 10.8 L23.5 6.8 Z" fill="#1B8A3D" stroke="#115E29" stroke-width="1.2" stroke-linejoin="round"/><ellipse cx="12.5" cy="19" rx="1.1" ry="1.5" fill="#F7D154"/><ellipse cx="18" cy="17.5" rx="1.1" ry="1.5" fill="#F7D154"/><ellipse cx="23.5" cy="19" rx="1.1" ry="1.5" fill="#F7D154"/><ellipse cx="15" cy="24.5" rx="1.1" ry="1.5" fill="#F7D154"/><ellipse cx="21" cy="24.5" rx="1.1" ry="1.5" fill="#F7D154"/><ellipse cx="18" cy="29" rx="1.0" ry="1.4" fill="#F7D154"/></svg>',
+        blueberry: '<svg viewBox="0 0 36 36"><path d="M17 11 C19 5 26 4 29 8 C26 12 21 13 17 11 Z" fill="#22A34A" stroke="#12662B" stroke-width="1.3" stroke-linejoin="round"/><circle cx="23.5" cy="17.5" r="7.5" fill="#2D2696" stroke="#191361" stroke-width="1.5"/><ellipse cx="21" cy="14.5" rx="2.4" ry="1.4" transform="rotate(-25 21 14.5)" fill="#7D83FF" opacity="0.75"/><circle cx="12.5" cy="18.5" r="7.5" fill="#3A32B5" stroke="#191361" stroke-width="1.5"/><ellipse cx="10" cy="15.5" rx="2.4" ry="1.4" transform="rotate(-25 10 15.5)" fill="#8F95FF" opacity="0.8"/><circle cx="18.5" cy="24.5" r="8" fill="#261F82" stroke="#150F54" stroke-width="1.5"/><ellipse cx="15.5" cy="21.5" rx="2.6" ry="1.5" transform="rotate(-25 15.5 21.5)" fill="#7D83FF" opacity="0.85"/><polygon points="18.5,24 19.6,25.5 21.4,25.2 20.1,26.8 21,28.4 19.2,27.8 18.5,29.3 17.8,27.8 16,28.4 16.9,26.8 15.6,25.2 17.4,25.5" fill="#120C45"/></svg>',
+        cherry: '<svg viewBox="0 0 36 36"><path d="M13 21 C13 13 18 8 24 6" fill="none" stroke="#228B22" stroke-width="2.2" stroke-linecap="round"/><path d="M23 23 C22 16 22 10 24 6" fill="none" stroke="#228B22" stroke-width="2.2" stroke-linecap="round"/><path d="M24 6 C28 5 31 8 29 12 C26 12 24 9 24 6 Z" fill="#2ECC71" stroke="#1B7A43" stroke-width="1.2"/><circle cx="12.5" cy="24.5" r="7" fill="#D90429" stroke="#850218" stroke-width="1.5"/><ellipse cx="10" cy="22" rx="2.2" ry="1.3" transform="rotate(-30 10 22)" fill="#FF8FA3"/><circle cx="23.5" cy="25.5" r="7" fill="#B80222" stroke="#750115" stroke-width="1.5"/><ellipse cx="21" cy="23" rx="2.2" ry="1.3" transform="rotate(-30 21 23)" fill="#FF8FA3"/></svg>',
+        macaron: '<svg viewBox="0 0 36 36"><rect x="6" y="21" width="24" height="7" rx="3.5" fill="#FF5C8A" stroke="#B32B54" stroke-width="1.5"/><rect x="7" y="16" width="22" height="6" rx="2.5" fill="#FFF8EB" stroke="#D1BEA0" stroke-width="1.2"/><rect x="6" y="9" width="24" height="8" rx="4" fill="#FF759E" stroke="#B32B54" stroke-width="1.5"/><ellipse cx="14" cy="12" rx="4" ry="1.4" fill="#FFB3C8" opacity="0.8"/></svg>',
+        chocochip: '<svg viewBox="0 0 36 36"><path d="M12 10 C12 10 5 18 5 23 C5 27 8.5 29 12 29 C15.5 29 19 27 19 23 C19 18 12 10 12 10 Z" fill="#4A220C" stroke="#291105" stroke-width="1.5"/><path d="M24 12 C24 12 17 20 17 25 C17 29 20.5 31 24 31 C27.5 31 31 29 31 25 C31 20 24 12 24 12 Z" fill="#5E2C11" stroke="#291105" stroke-width="1.5"/><ellipse cx="10" cy="22" rx="1.6" ry="3" fill="#8C4D2B" opacity="0.65"/><ellipse cx="22" cy="24" rx="1.6" ry="3" fill="#8C4D2B" opacity="0.65"/></svg>',
+        sprinkles: '<svg viewBox="0 0 36 36"><rect x="6" y="9" width="11" height="4.5" rx="2.2" transform="rotate(24 11 11)" fill="#FF3864" stroke="#B0153A" stroke-width="1"/><rect x="19" y="8" width="11" height="4.5" rx="2.2" transform="rotate(-20 24 10)" fill="#FFBE0B" stroke="#B58100" stroke-width="1"/><rect x="7" y="21" width="11" height="4.5" rx="2.2" transform="rotate(-32 12 23)" fill="#00BBF9" stroke="#007CA8" stroke-width="1"/><rect x="19" y="22" width="11" height="4.5" rx="2.2" transform="rotate(18 24 24)" fill="#00E699" stroke="#009462" stroke-width="1"/><rect x="13" y="15" width="10" height="4.5" rx="2.2" transform="rotate(6 18 17)" fill="#9B5DE5" stroke="#6128A8" stroke-width="1"/></svg>',
+        star: '<svg viewBox="0 0 36 36"><path d="M18 4 L22 12.8 L31.5 14 L24.5 20.6 L26.3 30 L18 25.4 L9.7 30 L11.5 20.6 L4.5 14 L14 12.8 Z" fill="#FFBE0B" stroke="#B87E00" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+        cupcake: '<svg viewBox="0 0 36 36"><path d="M9 19 L11.5 31 L24.5 31 L27 19 Z" fill="#E09F5A" stroke="#8C521D" stroke-width="1.5" stroke-linejoin="round"/><line x1="14" y1="20" x2="15" y2="30" stroke="#A6652A" stroke-width="1.2"/><line x1="18" y1="20" x2="18" y2="30" stroke="#A6652A" stroke-width="1.2"/><line x1="22" y1="20" x2="21" y2="30" stroke="#A6652A" stroke-width="1.2"/><path d="M7 19 C6 15 10 12 13 13 C14 9 22 9 23 13 C26 12 30 15 29 19 Z" fill="#FF7096" stroke="#B82952" stroke-width="1.5" stroke-linejoin="round"/><circle cx="18" cy="8.5" r="3" fill="#D90429" stroke="#850218" stroke-width="1.2"/></svg>'
+      };
+
+      // ==================== HELPERS & PREFERENCE PERSISTENCE ====================
+      const PREFS_KEY = 'kue_bertingkat_prefs_v1';
+      const VALID_RANGES = ['1-5', '6-10', '11-15', '16-20'];
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (ch) => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        }[ch]));
+      }
+
+      function loadPrefs() {
+        const defaults = {
+          lang: 'id',
+          sound: true,
+          childName: 'Nayra',
+          activeRanges: ['6-10'],
+          hardMode: true
+        };
+        try {
+          const raw = localStorage.getItem(PREFS_KEY);
+          if (!raw) return defaults;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return defaults;
+          const lang = parsed.lang === 'en' || parsed.lang === 'id' ? parsed.lang : defaults.lang;
+          const sound = typeof parsed.sound === 'boolean' ? parsed.sound : defaults.sound;
+          const childName = typeof parsed.childName === 'string' && parsed.childName.trim()
+            ? parsed.childName.trim().slice(0, 24)
+            : defaults.childName;
+          const activeRanges = Array.isArray(parsed.activeRanges)
+            ? parsed.activeRanges.filter((r) => VALID_RANGES.includes(r))
+            : [];
+          const hardMode = typeof parsed.hardMode === 'boolean' ? parsed.hardMode : defaults.hardMode;
+          return {
+            lang,
+            sound,
+            childName,
+            activeRanges: activeRanges.length ? [...new Set(activeRanges)] : defaults.activeRanges,
+            hardMode
+          };
+        } catch (_) {
+          return defaults;
+        }
+      }
+
+      function savePrefs() {
+        try {
+          localStorage.setItem(PREFS_KEY, JSON.stringify({
+            lang: state.lang,
+            sound: state.sound,
+            childName: state.childName,
+            activeRanges: state.activeRanges,
+            hardMode: state.hardMode
+          }));
+        } catch (_) {}
+      }
+
+      function seededRand(seed) {
+        const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453123;
+        return x - Math.floor(x);
+      }
+
+      // ==================== APP STATE ====================
+      const savedPrefs = loadPrefs();
+      const state = {
+        lang: savedPrefs.lang,
+        sound: savedPrefs.sound,
+        childName: savedPrefs.childName,
+        activeRanges: savedPrefs.activeRanges,
+        hardMode: savedPrefs.hardMode,
+        step: 0,
+        completed: false,
+        candlesLit: true,
+        tiers: [
+          { shape: 'round', flavor: null, filling: null, cream: null, topping: null, unlocked: true },
+          { shape: 'round', flavor: null, filling: null, cream: null, topping: null, unlocked: false },
+          { shape: 'round', flavor: null, filling: null, cream: null, topping: null, unlocked: false }
+        ],
+        quiz: null,
+        selectedAnswer: null,
+        quizWrong: false,
+        lastQuizSignature: '',
+        isTransitioning: false,
+        litItems: new Set()
+      };
+      let quizOverlayTimer = null;
+
+      // 30 Focused Steps: 3 tiers × 5 selections, EVERY selection followed by a Ruang Tumbuh math quiz
+      const steps = [];
+      [0, 1, 2].forEach((t) => {
+        steps.push({ type: 'shape', tier: t });
+        steps.push({ type: 'quiz', tier: t });
+        steps.push({ type: 'flavor', tier: t });
+        steps.push({ type: 'quiz', tier: t });
+        steps.push({ type: 'filling', tier: t });
+        steps.push({ type: 'quiz', tier: t });
+        steps.push({ type: 'cream', tier: t });
+        steps.push({ type: 'quiz', tier: t });
+        steps.push({ type: 'topping', tier: t });
+        steps.push({ type: 'quiz', tier: t });
+      });
+
+      // ==================== WEB AUDIO API ====================
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      let audioCtx = null;
+
+      function ensureAudio() {
+        try {
+          if (!audioCtx && AudioCtx) audioCtx = new AudioCtx();
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        } catch (_) {}
+      }
+
+      function playTone(freq, dur = 0.12, type = 'sine', vol = 0.08, delay = 0) {
+        if (!state.sound) return;
+        ensureAudio();
+        if (!audioCtx) return;
+        try {
+          const t = audioCtx.currentTime + delay;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(vol, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + dur);
+        } catch (_) {}
+      }
+
+      function playPop() { playTone(560, 0.08, 'sine', 0.07); }
+      function playChime(index) {
+        const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
+        playTone(scale[index % scale.length], 0.11, 'sine', 0.075);
+      }
+      function playConfirm() {
+        playTone(523.25, 0.1, 'sine', 0.08, 0);
+        playTone(659.25, 0.14, 'sine', 0.08, 0.08);
+      }
+      function playWrong() { playTone(230, 0.18, 'triangle', 0.07); }
+      function playCelebration() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.22, 'sine', 0.09, i * 0.11));
+      }
+      function playSwoosh() {
+        if (!state.sound) return;
+        ensureAudio();
+        if (!audioCtx) return;
+        try {
+          const bufferSize = Math.floor(audioCtx.sampleRate * 0.35);
+          const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+          const noise = audioCtx.createBufferSource();
+          noise.buffer = buffer;
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(900, audioCtx.currentTime);
+          filter.frequency.exponentialRampToValueAtTime(180, audioCtx.currentTime + 0.35);
+          const gain = audioCtx.createGain();
+          gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(audioCtx.destination);
+          noise.start();
+        } catch (_) {}
+      }
+
+      // ==================== RENDERER ENGINE (THREE.JS + 2D FALLBACK) ====================
+      let renderMode = 'none'; // 'three' | '2d'
+      let scene = null, camera = null, renderer = null, cakeRoot = null, spongeBumpTex = null;
+      let flames = [];
+      let smokeParticles = [];
+      let strawberryLatheGeo = null;
+      let currentLookY = 0.56;
+      let targetLookY = 0.56;
+      let currentFrustumH = 3.8;
+      let targetFrustumH = 3.8;
+
+      // Shared spin & 2D fallback state
+      let isDragging = false, activePointerId = null, lastPointerX = 0, targetRotY = 0.48, currentRotY = 0.48;
+      let lastCanvasW = 0, lastCanvasH = 0;
+      let ctx2d = null;
+      let smoke2d = [];
+      let current2DZoom = 1.18;
+      let current2DShiftY = 0.0;
+
+      function createSpongeBumpTexture() {
+        const c = document.createElement('canvas');
+        c.width = 128;
+        c.height = 128;
+        const g = c.getContext('2d');
+        g.fillStyle = '#808080';
+        g.fillRect(0, 0, 128, 128);
+        for (let i = 0; i < 900; i++) {
+          const x = Math.random() * 128;
+          const y = Math.random() * 128;
+          const r = Math.random() * 1.8 + 0.5;
+          const shade = Math.random() > 0.5 ? 100 : 155;
+          g.fillStyle = `rgb(${shade},${shade},${shade})`;
+          g.beginPath();
+          g.arc(x, y, r, 0, Math.PI * 2);
+          g.fill();
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(3, 3);
+        return tex;
+      }
+
+      function buildRoundedPolygonShape(sides, R, cornerRatio = 0.16, angleOffset = -Math.PI / 2) {
+        const s = new THREE.Shape();
+        const pts = [];
+        for (let i = 0; i < sides; i++) {
+          const a = (i / sides) * Math.PI * 2 + angleOffset;
+          pts.push(new THREE.Vector2(Math.cos(a) * R, Math.sin(a) * R));
+        }
+        for (let i = 0; i < sides; i++) {
+          const prev = pts[(i + sides - 1) % sides];
+          const curr = pts[i];
+          const next = pts[(i + 1) % sides];
+          const p1 = new THREE.Vector2().lerpVectors(curr, prev, cornerRatio);
+          const p2 = new THREE.Vector2().lerpVectors(curr, next, cornerRatio);
+          if (i === 0) s.moveTo(p1.x, p1.y);
+          else s.lineTo(p1.x, p1.y);
+          s.quadraticCurveTo(curr.x, curr.y, p2.x, p2.y);
+        }
+        s.closePath();
+        return s;
+      }
+
+      function buildShape2D(shapeId, R) {
+        const s = new THREE.Shape();
+        if (shapeId === 'round') {
+          s.absarc(0, 0, R, 0, Math.PI * 2, false);
+        } else if (shapeId === 'square') {
+          const half = R * 0.86;
+          const cr = R * 0.18;
+          s.moveTo(-half + cr, -half);
+          s.lineTo(half - cr, -half);
+          s.quadraticCurveTo(half, -half, half, -half + cr);
+          s.lineTo(half, half - cr);
+          s.quadraticCurveTo(half, half, half - cr, half);
+          s.lineTo(-half + cr, half);
+          s.quadraticCurveTo(-half, half, -half, half - cr);
+          s.lineTo(-half, -half + cr);
+          s.quadraticCurveTo(-half, -half, -half + cr, -half);
+          s.closePath();
+        } else if (shapeId === 'pentagon') {
+          return buildRoundedPolygonShape(5, R * 1.05, 0.16, Math.PI / 2);
+        } else if (shapeId === 'hex') {
+          return buildRoundedPolygonShape(6, R * 1.03, 0.15, -Math.PI / 6);
+        } else if (shapeId === 'star') {
+          const pts = [];
+          const spikes = 5;
+          for (let i = 0; i < spikes * 2; i++) {
+            const rad = i % 2 === 0 ? R * 1.14 : R * 0.56;
+            const a = (i * Math.PI) / spikes - Math.PI / 2;
+            pts.push(new THREE.Vector2(Math.cos(a) * rad, Math.sin(a) * rad));
+          }
+          for (let i = 0; i < pts.length; i++) {
+            const prev = pts[(i + pts.length - 1) % pts.length];
+            const curr = pts[i];
+            const next = pts[(i + 1) % pts.length];
+            const p1 = new THREE.Vector2().lerpVectors(curr, prev, 0.22);
+            const p2 = new THREE.Vector2().lerpVectors(curr, next, 0.22);
+            if (i === 0) s.moveTo(p1.x, p1.y);
+            else s.lineTo(p1.x, p1.y);
+            s.quadraticCurveTo(curr.x, curr.y, p2.x, p2.y);
+          }
+          s.closePath();
+        } else if (shapeId === 'heart') {
+          const segs = 64;
+          for (let i = 0; i < segs; i++) {
+            const t = (i / segs) * Math.PI * 2;
+            const x = (16 * Math.pow(Math.sin(t), 3)) / 15.2 * R * 1.05;
+            const y = (13 * Math.cos(t) - 4.8 * Math.cos(2 * t) - 1.8 * Math.cos(3 * t) - 0.8 * Math.cos(4 * t)) / 15.2 * R * 1.05 + R * 0.08;
+            if (i === 0) s.moveTo(x, y);
+            else s.lineTo(x, y);
+          }
+          s.closePath();
+        }
+        return s;
+      }
+
+      function getStrawberryLatheGeo() {
+        if (strawberryLatheGeo) return strawberryLatheGeo;
+        const pts = [
+          new THREE.Vector2(0.0, 0.0),
+          new THREE.Vector2(0.032, 0.012),
+          new THREE.Vector2(0.068, 0.048),
+          new THREE.Vector2(0.102, 0.105),
+          new THREE.Vector2(0.122, 0.165),
+          new THREE.Vector2(0.118, 0.215),
+          new THREE.Vector2(0.082, 0.246),
+          new THREE.Vector2(0.0, 0.252)
+        ];
+        strawberryLatheGeo = new THREE.LatheGeometry(pts, 18);
+        return strawberryLatheGeo;
+      }
+
+      function createToppingMesh(toppingId, seed = 1, tierIdx = 0) {
+        const g = new THREE.Group();
+        if (toppingId === 'strawberry') {
+          const berryMat = new THREE.MeshStandardMaterial({
+            color: '#D91636',
+            roughness: 0.18,
+            metalness: 0.08,
+            side: THREE.DoubleSide
+          });
+          const berry = new THREE.Mesh(getStrawberryLatheGeo(), berryMat);
+          berry.castShadow = true;
+          g.add(berry);
+
+          const seedGeo = new THREE.SphereGeometry(0.011, 6, 5);
+          const seedMat = new THREE.MeshStandardMaterial({ color: '#F7D154', roughness: 0.35 });
+          [
+            { y: 0.175, r: 0.121, n: 7, offset: 0 },
+            { y: 0.105, r: 0.101, n: 6, offset: 0.45 },
+            { y: 0.048, r: 0.067, n: 4, offset: 0.2 }
+          ].forEach((ring) => {
+            for (let i = 0; i < ring.n; i++) {
+              const a = (i / ring.n) * Math.PI * 2 + ring.offset;
+              const seedMesh = new THREE.Mesh(seedGeo, seedMat);
+              seedMesh.position.set(Math.cos(a) * ring.r, ring.y, Math.sin(a) * ring.r);
+              g.add(seedMesh);
+            }
+          });
+
+          const leafMat = new THREE.MeshStandardMaterial({ color: '#1B8A3D', roughness: 0.42, side: THREE.DoubleSide });
+          const leafGeo = new THREE.ConeGeometry(0.036, 0.10, 5);
+          for (let i = 0; i < 5; i++) {
+            const a = (i / 5) * Math.PI * 2;
+            const leaf = new THREE.Mesh(leafGeo, leafMat);
+            leaf.position.set(Math.cos(a) * 0.055, 0.248, Math.sin(a) * 0.055);
+            leaf.rotation.z = -Math.cos(a) * 1.15;
+            leaf.rotation.x = Math.sin(a) * 1.15;
+            g.add(leaf);
+          }
+          const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.016, 0.055, 6), leafMat);
+          stem.position.y = 0.275;
+          g.add(stem);
+
+          g.rotation.z = (seededRand(seed * 3.1) - 0.5) * 0.32;
+          g.rotation.x = (seededRand(seed * 5.7) - 0.5) * 0.32;
+        } else if (toppingId === 'blueberry') {
+          const b = new THREE.Mesh(
+            new THREE.SphereGeometry(0.105, 14, 12),
+            new THREE.MeshStandardMaterial({ color: '#3229A8', roughness: 0.22, metalness: 0.12 })
+          );
+          b.scale.set(1, 0.88, 1);
+          b.position.y = 0.09;
+          b.castShadow = true;
+          const crown = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.036, 0.046, 0.025, 5),
+            new THREE.MeshStandardMaterial({ color: '#17115C', roughness: 0.5 })
+          );
+          crown.position.y = 0.18;
+          g.add(b, crown);
+        } else if (toppingId === 'cherry') {
+          const c = new THREE.Mesh(
+            new THREE.SphereGeometry(0.11, 14, 12),
+            new THREE.MeshStandardMaterial({ color: '#D90429', roughness: 0.14, metalness: 0.12 })
+          );
+          c.position.y = 0.11;
+          c.castShadow = true;
+          const stem = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.015, 0.015, 0.18, 6),
+            new THREE.MeshStandardMaterial({ color: '#228B22', roughness: 0.55 })
+          );
+          stem.position.set(0.03, 0.23, 0);
+          stem.rotation.z = -0.3;
+          g.add(c, stem);
+        } else if (toppingId === 'macaron') {
+          const colors = ['#FF5C8A', '#FFBE0B', '#70C11C', '#8338EC'];
+          const col = colors[Math.floor(seededRand(seed * 2.3) * colors.length) % colors.length];
+          const shellMat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.34 });
+          const bot = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.13, 0.06, 16), shellMat);
+          bot.position.y = 0.03;
+          const mid = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.135, 0.135, 0.045, 16),
+            new THREE.MeshStandardMaterial({ color: '#FFF8EB', roughness: 0.32 })
+          );
+          mid.position.y = 0.08;
+          const top = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.14, 0.06, 16), shellMat);
+          top.position.y = 0.13;
+          bot.castShadow = top.castShadow = true;
+          g.add(bot, mid, top);
+        } else if (toppingId === 'chocochip') {
+          const chip = new THREE.Mesh(
+            new THREE.ConeGeometry(0.105, 0.165, 12),
+            new THREE.MeshStandardMaterial({ color: '#3B1C0A', roughness: 0.22, metalness: 0.12 })
+          );
+          chip.position.y = 0.082;
+          chip.castShadow = true;
+          g.add(chip);
+        } else if (toppingId === 'sprinkles') {
+          const cols = ['#FF3864', '#FFBE0B', '#00BBF9', '#00E699', '#9B5DE5'];
+          for (let k = 0; k < 3; k++) {
+            const ks = seed * 11 + k * 7;
+            const sp = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.03, 0.03, 0.17, 8),
+              new THREE.MeshStandardMaterial({ color: cols[(seed + k) % cols.length], roughness: 0.28 })
+            );
+            sp.rotation.z = Math.PI / 2;
+            sp.rotation.y = seededRand(ks) * Math.PI;
+            sp.position.set((seededRand(ks + 1.3) - 0.5) * 0.13, 0.04, (seededRand(ks + 2.9) - 0.5) * 0.13);
+            g.add(sp);
+          }
+        }
+        const tierScale = tierIdx === 0 ? 1.45 : (tierIdx === 1 ? 1.25 : 1.02);
+        g.scale.setScalar(tierScale);
+        return g;
+      }
+
+      function initCakeEngine() {
+        const canvas = document.getElementById('cakeCanvas');
+        const stage = document.getElementById('stageWrap');
+        if (!canvas || !stage) return;
+
+        if (!window.__THREE_LOAD_FAILED && typeof THREE !== 'undefined') {
+          try {
+            scene = new THREE.Scene();
+            camera = new THREE.OrthographicCamera(-4, 4, 4, -4, -50, 100);
+            camera.position.set(10, 9.5, 10);
+            camera.lookAt(0, currentLookY, 0);
+
+            renderer = new THREE.WebGLRenderer({
+              canvas,
+              antialias: true,
+              alpha: true,
+              preserveDrawingBuffer: true
+            });
+
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.outputEncoding = THREE.sRGBEncoding;
+
+            const hemi = new THREE.HemisphereLight(0xFFFAF0, 0xD8C3A5, 0.94);
+            scene.add(hemi);
+
+            const dirLight = new THREE.DirectionalLight(0xFFF5E4, 0.95);
+            dirLight.position.set(6, 12, 8);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 1024;
+            dirLight.shadow.mapSize.height = 1024;
+            dirLight.shadow.camera.near = 2;
+            dirLight.shadow.camera.far = 28;
+            const d = 4.6;
+            dirLight.shadow.camera.left = -d;
+            dirLight.shadow.camera.right = d;
+            dirLight.shadow.camera.top = d;
+            dirLight.shadow.camera.bottom = -d;
+            dirLight.shadow.bias = -0.0005;
+            scene.add(dirLight);
+
+            const rimLight = new THREE.DirectionalLight(0xE6F2FF, 0.40);
+            rimLight.position.set(-8, 6, -6);
+            scene.add(rimLight);
+
+            const shadowPlane = new THREE.Mesh(
+              new THREE.PlaneGeometry(14, 14),
+              new THREE.ShadowMaterial({ opacity: 0.18 })
+            );
+            shadowPlane.rotation.x = -Math.PI / 2;
+            shadowPlane.position.y = -0.62;
+            shadowPlane.receiveShadow = true;
+            scene.add(shadowPlane);
+
+            const lathePts = [
+              new THREE.Vector2(0.0, -0.62),
+              new THREE.Vector2(0.95, -0.62),
+              new THREE.Vector2(0.98, -0.56),
+              new THREE.Vector2(0.84, -0.50),
+              new THREE.Vector2(0.42, -0.38),
+              new THREE.Vector2(0.38, -0.22),
+              new THREE.Vector2(0.62, -0.14),
+              new THREE.Vector2(1.98, -0.10),
+              new THREE.Vector2(2.10, -0.02),
+              new THREE.Vector2(2.07, 0.03),
+              new THREE.Vector2(1.96, 0.0),
+              new THREE.Vector2(0.0, 0.0)
+            ];
+            const standMesh = new THREE.Mesh(
+              new THREE.LatheGeometry(lathePts, 56),
+              new THREE.MeshStandardMaterial({ color: 0xFFFDF9, roughness: 0.18, metalness: 0.06, side: THREE.DoubleSide })
+            );
+            standMesh.castShadow = true;
+            standMesh.receiveShadow = true;
+            scene.add(standMesh);
+
+            spongeBumpTex = createSpongeBumpTexture();
+            cakeRoot = new THREE.Group();
+            scene.add(cakeRoot);
+
+            renderMode = 'three';
+            rebuildCake();
+            updateCameraForViewport();
+            currentLookY = targetLookY;
+            currentFrustumH = targetFrustumH;
+            camera.lookAt(0, currentLookY, 0);
+            const initW = stage.clientWidth > 0 ? stage.clientWidth : 320;
+            const initH = stage.clientHeight > 0 ? stage.clientHeight : 140;
+            applyOrthoFrustum(initW, initH, currentFrustumH);
+            renderer.render(scene, camera);
+
+            canvas.addEventListener('webglcontextlost', (e) => {
+              e.preventDefault();
+            }, false);
+            canvas.addEventListener('webglcontextrestored', () => {
+              if (renderer && scene && camera) {
+                lastCanvasW = 0;
+                lastCanvasH = 0;
+                updateCameraForViewport();
+                renderer.render(scene, camera);
+              }
+            }, false);
+
+            if (typeof ResizeObserver !== 'undefined') {
+              const ro = new ResizeObserver(() => updateCameraForViewport());
+              ro.observe(stage);
+            }
+            startAnimationLoop();
+            return;
+          } catch (err) {
+            console.warn('Three.js init fallback to 2D canvas:', err);
+          }
+        }
+
+        // Seamless high-DPI 2D isometric canvas fallback
+        try {
+          ctx2d = canvas.getContext('2d');
+          renderMode = '2d';
+          updateCameraForViewport();
+          if (typeof ResizeObserver !== 'undefined') {
+            const ro = new ResizeObserver(() => updateCameraForViewport());
+            ro.observe(stage);
+          }
+          startAnimationLoop();
+        } catch (err) {
+          console.error('Canvas init failed:', err);
+        }
+      }
+
+      function getActiveTierIndex() {
+        if (state.completed) return -1;
+        const stepObj = steps[state.step];
+        return stepObj ? stepObj.tier : 0;
+      }
+
+      function computeCameraTargets(aspect) {
+        const activeTier = getActiveTierIndex();
+        if (state.completed || activeTier === -1) {
+          // Maximize full 3-tier cake + candles with headroom below #childBadge
+          targetLookY = 1.78;
+          const minNeededW = 4.65;
+          const minNeededH = 5.45;
+          targetFrustumH = Math.max(minNeededH, minNeededW / Math.max(aspect, 0.45));
+          return;
+        }
+        // Dynamic active-tier focus: Tier 1, Tier 2, and Tier 3 each fill the preview equally large
+        const tierBaseY = [0, TIER_HEIGHTS[0], TIER_HEIGHTS[0] + TIER_HEIGHTS[1]][activeTier];
+        const tierCenterY = tierBaseY + TIER_HEIGHTS[activeTier] * 0.52;
+        const baseFrustum = [3.9, 3.0, 2.35][activeTier];
+
+        targetLookY = tierCenterY;
+        const widthFactor = aspect < 1.0 ? (1.0 / Math.max(aspect, 0.55)) * 0.92 : 1.0;
+        targetFrustumH = baseFrustum * widthFactor;
+      }
+
+      function applyOrthoFrustum(w, h, frustumH) {
+        if (!camera) return;
+        const aspect = w / h;
+        const frustumW = frustumH * aspect;
+        camera.left = -frustumW / 2;
+        camera.right = frustumW / 2;
+        camera.top = frustumH / 2;
+        camera.bottom = -frustumH / 2;
+        camera.updateProjectionMatrix();
+      }
+
+      function updateCameraForViewport() {
+        const stage = document.getElementById('stageWrap');
+        const canvas = document.getElementById('cakeCanvas');
+        if (!stage || !canvas) return;
+        const w = stage.clientWidth > 0 ? stage.clientWidth : 320;
+        const h = stage.clientHeight > 0 ? stage.clientHeight : 140;
+
+        if (renderMode === 'three' && renderer && camera) {
+          if (w !== lastCanvasW || h !== lastCanvasH) {
+            renderer.setSize(w, h, false);
+            lastCanvasW = w;
+            lastCanvasH = h;
+          }
+          computeCameraTargets(w / h);
+          applyOrthoFrustum(w, h, currentFrustumH);
+        } else if (renderMode === '2d' && ctx2d) {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          if (w !== lastCanvasW || h !== lastCanvasH) {
+            canvas.width = Math.floor(w * dpr);
+            canvas.height = Math.floor(h * dpr);
+            ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
+            lastCanvasW = w;
+            lastCanvasH = h;
+          }
+        }
+      }
+
+      function clearGroup(group) {
+        const disposedGeos = new Set();
+        const disposedMats = new Set();
+        group.traverse((obj) => {
+          if (obj.geometry && obj.geometry !== strawberryLatheGeo && !disposedGeos.has(obj.geometry)) {
+            disposedGeos.add(obj.geometry);
+            obj.geometry.dispose();
+          }
+          if (obj.material) {
+            const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+            mats.forEach((m) => {
+              if (m && !disposedMats.has(m)) {
+                disposedMats.add(m);
+                m.dispose();
+              }
+            });
+          }
+        });
+        while (group.children.length > 0) group.remove(group.children[0]);
+      }
+
+      function rebuildCake() {
+        if (renderMode !== 'three' || !cakeRoot) return;
+        clearGroup(cakeRoot);
+        flames = [];
+        smokeParticles = [];
+
+        let currentY = 0.0;
+        for (let t = 0; t < 3; t++) {
+          const tier = state.tiers[t];
+          if (!tier.unlocked) break;
+
+          const R = TIER_RADII[t];
+          const H = TIER_HEIGHTS[t];
+          const shape2D = buildShape2D(tier.shape, R);
+
+          const flavorObj = FLAVORS.find((f) => f.id === tier.flavor);
+          const spongeColor = flavorObj ? flavorObj.color : DEFAULT_BEIGE;
+
+          const spongeMat = new THREE.MeshStandardMaterial({
+            color: spongeColor,
+            roughness: 0.78,
+            metalness: 0.02,
+            bumpMap: spongeBumpTex,
+            bumpScale: 0.024,
+            side: THREE.DoubleSide
+          });
+
+          // 3-Slab Vertical Tier Architecture (eliminates Heart/Star z-fighting)
+          const hBot = H * 0.44;
+          const hMid = H * 0.16;
+          const hTop = H * 0.40;
+          const bevSize = 0.032;
+          const bevThick = 0.028;
+
+          const botGeo = new THREE.ExtrudeGeometry(shape2D, {
+            depth: hBot - bevThick * 2,
+            bevelEnabled: true,
+            bevelSegments: 3,
+            bevelSize: bevSize,
+            bevelThickness: bevThick,
+            curveSegments: 36
+          });
+          botGeo.rotateX(-Math.PI / 2);
+          const botMesh = new THREE.Mesh(botGeo, spongeMat);
+          botMesh.position.y = currentY + bevThick;
+          botMesh.castShadow = true;
+          botMesh.receiveShadow = true;
+          cakeRoot.add(botMesh);
+
+          const fillObj = tier.filling ? FILLINGS.find((f) => f.id === tier.filling) : null;
+          const midGeo = new THREE.ExtrudeGeometry(shape2D, {
+            depth: hMid - 0.010,
+            bevelEnabled: true,
+            bevelSegments: 2,
+            bevelSize: fillObj ? bevSize + 0.015 : bevSize,
+            bevelThickness: 0.005,
+            curveSegments: 36
+          });
+          midGeo.rotateX(-Math.PI / 2);
+          let midMat = spongeMat;
+          if (fillObj) {
+            midMat = new THREE.MeshStandardMaterial({
+              color: fillObj.color,
+              roughness: 0.18,
+              metalness: 0.08,
+              emissive: new THREE.Color(fillObj.color),
+              emissiveIntensity: 0.06,
+              side: THREE.DoubleSide
+            });
+          }
+          const midMesh = new THREE.Mesh(midGeo, midMat);
+          midMesh.position.y = currentY + hBot + 0.005;
+          midMesh.castShadow = true;
+          midMesh.receiveShadow = true;
+          cakeRoot.add(midMesh);
+
+          const topGeo = new THREE.ExtrudeGeometry(shape2D, {
+            depth: hTop - bevThick * 2,
+            bevelEnabled: true,
+            bevelSegments: 3,
+            bevelSize: bevSize,
+            bevelThickness: bevThick,
+            curveSegments: 36
+          });
+          topGeo.rotateX(-Math.PI / 2);
+          const topMesh = new THREE.Mesh(topGeo, spongeMat);
+          topMesh.position.y = currentY + hBot + hMid + bevThick;
+          topMesh.castShadow = true;
+          topMesh.receiveShadow = true;
+          cakeRoot.add(topMesh);
+
+          const topY = currentY + H;
+          const perimeterPts = shape2D.getSpacedPoints(t === 0 ? 34 : (t === 1 ? 26 : 18));
+
+          // Lively 3D piped cream rosettes & perimeter drips aligned via outward normals
+          if (tier.cream) {
+            const creamObj = CREAMS.find((c) => c.id === tier.cream);
+            if (creamObj) {
+              const creamScale = t === 0 ? 1.0 : (t === 1 ? 0.88 : 0.76);
+              const creamMat = new THREE.MeshStandardMaterial({ color: creamObj.color, roughness: 0.35, metalness: 0.03, side: THREE.DoubleSide });
+              const dripMat = new THREE.MeshStandardMaterial({ color: creamObj.color, roughness: 0.16, metalness: 0.08, side: THREE.DoubleSide });
+
+              const capGeo = new THREE.ExtrudeGeometry(shape2D, {
+                depth: 0.022,
+                bevelEnabled: true,
+                bevelSegments: 2,
+                bevelSize: bevSize + 0.006,
+                bevelThickness: 0.004,
+                curveSegments: 36
+              });
+              capGeo.rotateX(-Math.PI / 2);
+              const capMesh = new THREE.Mesh(capGeo, dripMat);
+              capMesh.position.y = topY - 0.004;
+              capMesh.receiveShadow = true;
+              cakeRoot.add(capMesh);
+
+              const nPts = Math.max(1, perimeterPts.length - 1);
+              let area2 = 0;
+              for (let i = 0; i < nPts; i++) {
+                const a = perimeterPts[i];
+                const b = perimeterPts[(i + 1) % nPts];
+                area2 += a.x * b.y - b.x * a.y;
+              }
+              const isCCW = area2 >= 0;
+
+              for (let idx = 0; idx < nPts; idx++) {
+                const pt = perimeterPts[idx];
+                const prev = perimeterPts[(idx - 1 + nPts) % nPts];
+                const next = perimeterPts[(idx + 1) % nPts];
+                const tx = next.x - prev.x;
+                const ty = next.y - prev.y;
+                let nx = isCCW ? ty : -ty;
+                let ny = isCCW ? -tx : tx;
+                const nLen = Math.hypot(nx, ny) || 1;
+                nx /= nLen;
+                ny /= nLen;
+
+                const ros = new THREE.Group();
+                const base = new THREE.Mesh(new THREE.SphereGeometry(0.095 * creamScale, 10, 8), creamMat);
+                base.scale.set(1, 0.72, 1);
+                const tip = new THREE.Mesh(new THREE.ConeGeometry(0.06 * creamScale, 0.10 * creamScale, 8), creamMat);
+                tip.position.y = 0.07 * creamScale;
+                ros.add(base, tip);
+                ros.position.set(pt.x - nx * 0.03 * creamScale, topY + 0.055 * creamScale, -(pt.y - ny * 0.03 * creamScale));
+                ros.castShadow = true;
+                cakeRoot.add(ros);
+
+                if (idx % 2 === 0) {
+                  const dripLen = (0.22 + ((idx * 17) % 5) * 0.075) * creamScale;
+                  const outOffset = bevSize + 0.014;
+                  const dx = pt.x + nx * outOffset;
+                  const dz = -(pt.y + ny * outOffset);
+                  const drip = new THREE.Mesh(new THREE.CylinderGeometry(0.05 * creamScale, 0.042 * creamScale, dripLen, 8), dripMat);
+                  drip.position.set(dx, topY - dripLen / 2, dz);
+                  const drop = new THREE.Mesh(new THREE.SphereGeometry(0.046 * creamScale, 8, 8), dripMat);
+                  drop.position.set(dx, topY - dripLen, dz);
+                  cakeRoot.add(drip, drop);
+                }
+              }
+            }
+          }
+
+          // Sculpted, chunky 3D toppings (~85% concentrated on outer ledge of Tiers 1 & 2)
+          if (tier.topping) {
+            if (t < 2) {
+              const outerCount = t === 0 ? 16 : 12;
+              const outerPts = shape2D.getSpacedPoints(outerCount);
+              for (let i = 0; i < outerCount; i++) {
+                const pt = outerPts[i];
+                const radialScale = i % 2 === 0 ? 0.87 : 0.78;
+                const mesh = createToppingMesh(tier.topping, t * 100 + i + 1, t);
+                mesh.position.set(pt.x * radialScale, topY + 0.02, -pt.y * radialScale);
+                mesh.rotation.y = (i / outerCount) * Math.PI * 2;
+                cakeRoot.add(mesh);
+              }
+              const innerCount = t === 0 ? 3 : 2;
+              const innerPts = shape2D.getSpacedPoints(innerCount);
+              for (let i = 0; i < innerCount; i++) {
+                const pt = innerPts[i];
+                const mesh = createToppingMesh(tier.topping, t * 100 + 50 + i + 1, t);
+                mesh.position.set(pt.x * 0.62, topY + 0.02, -pt.y * 0.62);
+                cakeRoot.add(mesh);
+              }
+            } else {
+              const outerCount = 10;
+              const outerPts = shape2D.getSpacedPoints(outerCount);
+              for (let i = 0; i < outerCount; i++) {
+                const pt = outerPts[i];
+                const mesh = createToppingMesh(tier.topping, t * 100 + i + 1, t);
+                mesh.position.set(pt.x * 0.78, topY + 0.02, -pt.y * 0.78);
+                mesh.rotation.y = (i / outerCount) * Math.PI * 2;
+                cakeRoot.add(mesh);
+              }
+            }
+          }
+
+          currentY += H;
+        }
+
+        // 3 Chubby Striped Birthday Candles (height: 0.56, radius: 0.095)
+        if (state.completed) {
+          const candleGroup = new THREE.Group();
+          const candleOffsets = [[-0.25, 0.11], [0, -0.17], [0.25, 0.11]];
+          const candleColors = ['#FF595E', '#1982C4', '#FFCA3A'];
+          const topSurfaceY = TIER_HEIGHTS[0] + TIER_HEIGHTS[1] + TIER_HEIGHTS[2];
+          const candleH = 0.56;
+          const candleR = 0.095;
+
+          candleOffsets.forEach(([cx, cz], idx) => {
+            const stick = new THREE.Mesh(
+              new THREE.CylinderGeometry(candleR, candleR * 1.03, candleH, 16),
+              new THREE.MeshStandardMaterial({ color: candleColors[idx], roughness: 0.36 })
+            );
+            stick.position.set(cx, topSurfaceY + candleH / 2, cz);
+            stick.castShadow = true;
+            candleGroup.add(stick);
+
+            for (let s = 0; s < 3; s++) {
+              const stripe = new THREE.Mesh(
+                new THREE.TorusGeometry(candleR + 0.003, 0.017, 8, 18),
+                new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: 0.25 })
+              );
+              stripe.rotation.x = Math.PI / 2;
+              stripe.position.set(cx, topSurfaceY + 0.12 + s * 0.16, cz);
+              candleGroup.add(stripe);
+            }
+
+            const wick = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.012, 0.012, 0.065, 8),
+              new THREE.MeshStandardMaterial({ color: '#2B2118', roughness: 0.9 })
+            );
+            wick.position.set(cx, topSurfaceY + candleH + 0.032, cz);
+            candleGroup.add(wick);
+
+            if (state.candlesLit) {
+              const flameGroup = new THREE.Group();
+              const outerFlame = new THREE.Mesh(
+                new THREE.SphereGeometry(0.084, 12, 10),
+                new THREE.MeshBasicMaterial({ color: '#FF9F1C' })
+              );
+              outerFlame.scale.set(0.88, 1.48, 0.88);
+              const tipFlame = new THREE.Mesh(
+                new THREE.ConeGeometry(0.068, 0.145, 10),
+                new THREE.MeshBasicMaterial({ color: '#FFB703' })
+              );
+              tipFlame.position.y = 0.082;
+              const coreFlame = new THREE.Mesh(
+                new THREE.SphereGeometry(0.046, 10, 8),
+                new THREE.MeshBasicMaterial({ color: '#FFF8D6' })
+              );
+              coreFlame.position.y = -0.02;
+              flameGroup.add(outerFlame, tipFlame, coreFlame);
+
+              const baseY = topSurfaceY + candleH + 0.15;
+              flameGroup.position.set(cx, baseY, cz);
+              candleGroup.add(flameGroup);
+              flames.push({ mesh: flameGroup, phase: idx * 2.1, baseY });
+            }
+          });
+          cakeRoot.add(candleGroup);
+        }
+      }
+
+      function spawnSmokePuffs() {
+        if (renderMode === 'three' && cakeRoot) {
+          const topY = TIER_HEIGHTS[0] + TIER_HEIGHTS[1] + TIER_HEIGHTS[2] + 0.62;
+          [[-0.25, 0.11], [0, -0.17], [0.25, 0.11]].forEach(([cx, cz]) => {
+            for (let i = 0; i < 4; i++) {
+              const puff = new THREE.Mesh(
+                new THREE.SphereGeometry(0.055 + i * 0.016, 8, 8),
+                new THREE.MeshBasicMaterial({ color: 0xE8E2D9, transparent: true, opacity: 0.65 })
+              );
+              puff.position.set(cx + (Math.random() - 0.5) * 0.06, topY + i * 0.07, cz + (Math.random() - 0.5) * 0.06);
+              cakeRoot.add(puff);
+              smokeParticles.push({ mesh: puff, vy: 0.42 + Math.random() * 0.25, life: 1.0 });
+            }
+          });
+        } else if (renderMode === '2d') {
+          [-16, 0, 16].forEach((dx) => {
+            for (let i = 0; i < 4; i++) {
+              smoke2d.push({ dx: dx + (Math.random() - 0.5) * 6, dy: i * 6, life: 1.0, r: 5 + i * 2 });
+            }
+          });
+        }
+      }
+
+      // ==================== 2D ISOMETRIC CANVAS FALLBACK ====================
+      function get2DShapePoints(shapeId, rx, ry, rot) {
+        const pts = [];
+        const cosR = Math.cos(rot), sinR = Math.sin(rot);
+        const pushRot = (x, y) => {
+          const rxp = x * cosR - y * sinR;
+          const ryp = x * sinR + y * cosR;
+          pts.push([rxp * rx, ryp * ry]);
+        };
+        if (shapeId === 'round') {
+          for (let i = 0; i < 44; i++) {
+            const a = (i / 44) * Math.PI * 2;
+            pushRot(Math.cos(a), Math.sin(a));
+          }
+        } else if (shapeId === 'square') {
+          const h = 0.86;
+          [[-h, -h], [h, -h], [h, h], [-h, h]].forEach(([x, y]) => pushRot(x, y));
+        } else if (shapeId === 'pentagon') {
+          for (let i = 0; i < 5; i++) {
+            const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+            pushRot(Math.cos(a) * 1.05, Math.sin(a) * 1.05);
+          }
+        } else if (shapeId === 'hex') {
+          for (let i = 0; i < 6; i++) {
+            const a = (i / 6) * Math.PI * 2;
+            pushRot(Math.cos(a) * 1.03, Math.sin(a) * 1.03);
+          }
+        } else if (shapeId === 'star') {
+          for (let i = 0; i < 10; i++) {
+            const r = i % 2 === 0 ? 1.14 : 0.56;
+            const a = (i * Math.PI) / 5 - Math.PI / 2;
+            pushRot(Math.cos(a) * r, Math.sin(a) * r);
+          }
+        } else if (shapeId === 'heart') {
+          for (let i = 0; i < 48; i++) {
+            const t = (i / 48) * Math.PI * 2;
+            const x = (16 * Math.pow(Math.sin(t), 3)) / 15.2 * 1.05;
+            const y = -(13 * Math.cos(t) - 4.8 * Math.cos(2 * t) - 1.8 * Math.cos(3 * t) - 0.8 * Math.cos(4 * t)) / 15.2 * 1.05;
+            pushRot(x, y);
+          }
+        }
+        return pts;
+      }
+
+      function trace2D(g, pts, cx, cy) {
+        g.beginPath();
+        pts.forEach(([x, y], i) => {
+          if (i === 0) g.moveTo(cx + x, cy + y);
+          else g.lineTo(cx + x, cy + y);
+        });
+        g.closePath();
+      }
+
+      function render2DFallback(elapsed, dt) {
+        const stage = document.getElementById('stageWrap');
+        if (!ctx2d || !stage) return;
+        const w = stage.clientWidth > 0 ? stage.clientWidth : 320;
+        const h = stage.clientHeight > 0 ? stage.clientHeight : 140;
+
+        const safeTier = Math.max(0, getActiveTierIndex());
+        const targetZoom = state.completed ? 1.28 : [1.18, 1.56, 2.05][safeTier];
+        const targetShift = state.completed ? 0.0 : [0, 0.24, 0.50][safeTier];
+        const smooth = 1 - Math.exp(-8 * dt);
+        current2DZoom += (targetZoom - current2DZoom) * smooth;
+        current2DShiftY += (targetShift - current2DShiftY) * smooth;
+
+        ctx2d.clearRect(0, 0, w, h);
+        const cx = w / 2;
+        const baseScale = Math.min(w * 0.24, h * (state.completed ? 0.185 : 0.22), 88);
+        const scalePx = baseScale * current2DZoom;
+        const baseY = h * (state.completed ? 0.82 : 0.78) + scalePx * current2DShiftY * 1.4;
+
+        // Shadow + Porcelain Pedestal Stand
+        ctx2d.fillStyle = 'rgba(64, 42, 24, 0.15)';
+        ctx2d.beginPath();
+        ctx2d.ellipse(cx, baseY + 18, scalePx * 2.05, scalePx * 0.55, 0, 0, Math.PI * 2);
+        ctx2d.fill();
+
+        ctx2d.fillStyle = '#EFE9E0';
+        ctx2d.beginPath();
+        ctx2d.ellipse(cx, baseY + 10, scalePx * 2.0, scalePx * 0.56, 0, 0, Math.PI * 2);
+        ctx2d.fill();
+
+        ctx2d.fillStyle = '#FFFDF9';
+        ctx2d.beginPath();
+        ctx2d.ellipse(cx, baseY + 4, scalePx * 2.0, scalePx * 0.56, 0, 0, Math.PI * 2);
+        ctx2d.fill();
+        ctx2d.strokeStyle = '#D5C6B2';
+        ctx2d.lineWidth = 1.5;
+        ctx2d.stroke();
+
+        let currY = baseY;
+        for (let t = 0; t < 3; t++) {
+          const tier = state.tiers[t];
+          if (!tier.unlocked) break;
+
+          const rx = TIER_RADII[t] * scalePx;
+          const ry = rx * 0.42;
+          const th = TIER_HEIGHTS[t] * scalePx * 0.62;
+          const flavor = FLAVORS.find((f) => f.id === tier.flavor);
+          const topCol = flavor ? flavor.color : DEFAULT_BEIGE;
+          const sideCol = flavor ? flavor.side : DEFAULT_BEIGE_SIDE;
+          const filling = FILLINGS.find((f) => f.id === tier.filling);
+          const cream = CREAMS.find((c) => c.id === tier.cream);
+          const topping = TOPPINGS.find((tp) => tp.id === tier.topping);
+
+          const pts = get2DShapePoints(tier.shape, rx, ry, currentRotY);
+
+          ctx2d.fillStyle = sideCol;
+          for (let dy = th; dy >= 0; dy -= 2) {
+            trace2D(ctx2d, pts, cx, currY - th + dy);
+            ctx2d.fill();
+          }
+
+          if (filling) {
+            ctx2d.fillStyle = filling.color;
+            for (let dy = 6; dy >= 0; dy -= 2) {
+              trace2D(ctx2d, pts, cx, currY - th * 0.46 + dy);
+              ctx2d.fill();
+            }
+          }
+
+          const topY = currY - th;
+          ctx2d.fillStyle = topCol;
+          trace2D(ctx2d, pts, cx, topY);
+          ctx2d.fill();
+
+          if (cream && cream.color) {
+            ctx2d.strokeStyle = cream.color;
+            ctx2d.lineWidth = 5;
+            trace2D(ctx2d, pts, cx, topY);
+            ctx2d.stroke();
+          }
+
+          if (topping && pts.length > 0) {
+            const count = t === 0 ? 14 : (t === 1 ? 10 : 8);
+            for (let i = 0; i < count; i++) {
+              const frac = (i / count) * pts.length;
+              const i0 = Math.floor(frac) % pts.length;
+              const i1 = (i0 + 1) % pts.length;
+              const alpha = frac - Math.floor(frac);
+              const px = pts[i0][0] + (pts[i1][0] - pts[i0][0]) * alpha;
+              const py = pts[i0][1] + (pts[i1][1] - pts[i0][1]) * alpha;
+              const tx = cx + px * 0.78;
+              const ty = topY + py * 0.78;
+              ctx2d.fillStyle = topping.color;
+              ctx2d.beginPath();
+              ctx2d.arc(tx, ty, Math.max(4.5, scalePx * 0.11), 0, Math.PI * 2);
+              ctx2d.fill();
+              ctx2d.fillStyle = topping.highlight;
+              ctx2d.beginPath();
+              ctx2d.arc(tx - 1.8, ty - 1.8, Math.max(1.8, scalePx * 0.04), 0, Math.PI * 2);
+              ctx2d.fill();
+            }
+          }
+
+          currY -= th;
+        }
+
+        if (state.completed) {
+          const cols = ['#FF595E', '#1982C4', '#FFCA3A'];
+          [-16, 0, 16].forEach((dx, idx) => {
+            const x = cx + dx;
+            const y = currY - 2;
+            ctx2d.fillStyle = cols[idx];
+            ctx2d.fillRect(x - 4, y - 28, 8, 28);
+            ctx2d.fillStyle = '#FFFFFF';
+            ctx2d.fillRect(x - 4, y - 22, 8, 2.5);
+            ctx2d.fillRect(x - 4, y - 13, 8, 2.5);
+            if (state.candlesLit) {
+              const flick = Math.sin(elapsed * 14 + idx * 2) * 1.6;
+              ctx2d.fillStyle = '#FF9F1C';
+              ctx2d.beginPath();
+              ctx2d.ellipse(x, y - 36 + flick, 5, 8.5, 0, 0, Math.PI * 2);
+              ctx2d.fill();
+              ctx2d.fillStyle = '#FFF8D6';
+              ctx2d.beginPath();
+              ctx2d.arc(x, y - 34 + flick, 2.5, 0, Math.PI * 2);
+              ctx2d.fill();
+            }
+          });
+
+          for (let i = smoke2d.length - 1; i >= 0; i--) {
+            const p = smoke2d[i];
+            p.dy += dt * 36;
+            p.life -= dt * 0.9;
+            if (p.life <= 0) {
+              smoke2d.splice(i, 1);
+              continue;
+            }
+            ctx2d.fillStyle = `rgba(220, 212, 200, ${p.life * 0.65})`;
+            ctx2d.beginPath();
+            ctx2d.arc(cx + p.dx, currY - 32 - p.dy, p.r, 0, Math.PI * 2);
+            ctx2d.fill();
+          }
+        }
+      }
+
+      let lastFrameTime = performance.now();
+      function startAnimationLoop() {
+        function tick(now) {
+          requestAnimationFrame(tick);
+          const dt = Math.min(Math.max((now - lastFrameTime) / 1000, 0), 0.05);
+          lastFrameTime = now;
+          const elapsed = now / 1000;
+          const smooth = 1 - Math.exp(-8 * dt);
+
+          if (!isDragging) targetRotY += dt * 0.22;
+          currentRotY += (targetRotY - currentRotY) * smooth;
+
+          if (renderMode === 'three' && renderer && scene && camera) {
+            const stage = document.getElementById('stageWrap');
+            const sw = (stage && stage.clientWidth > 0) ? stage.clientWidth : 320;
+            const sh = (stage && stage.clientHeight > 0) ? stage.clientHeight : 140;
+            if (cakeRoot) cakeRoot.rotation.y = currentRotY;
+
+            let cameraDirty = false;
+            if (Math.abs(currentLookY - targetLookY) > 0.002) {
+              currentLookY += (targetLookY - currentLookY) * smooth;
+              camera.lookAt(0, currentLookY, 0);
+            }
+            if (Math.abs(currentFrustumH - targetFrustumH) > 0.003) {
+              currentFrustumH += (targetFrustumH - currentFrustumH) * smooth;
+              cameraDirty = true;
+            }
+            if (cameraDirty) applyOrthoFrustum(sw, sh, currentFrustumH);
+
+            flames.forEach((f) => {
+              const s = 1 + Math.sin(elapsed * 14 + f.phase) * 0.13;
+              f.mesh.scale.set(1, s, 1);
+              f.mesh.position.y = f.baseY + Math.sin(elapsed * 10 + f.phase) * 0.014;
+            });
+            for (let i = smokeParticles.length - 1; i >= 0; i--) {
+              const p = smokeParticles[i];
+              p.mesh.position.y += p.vy * dt;
+              p.mesh.scale.multiplyScalar(1 + dt * 0.9);
+              p.life -= dt * 0.85;
+              p.mesh.material.opacity = Math.max(0, p.life * 0.65);
+              if (p.life <= 0) {
+                if (p.mesh.geometry) p.mesh.geometry.dispose();
+                if (p.mesh.material) p.mesh.material.dispose();
+                cakeRoot.remove(p.mesh);
+                smokeParticles.splice(i, 1);
+              }
+            }
+            renderer.render(scene, camera);
+          } else if (renderMode === '2d') {
+            render2DFallback(elapsed, dt);
+          }
+        }
+        requestAnimationFrame(tick);
+      }
+
+      // ==================== RUANG TUMBUH MATH ENGINE ====================
+      const TOPPING_PLURALS_EN = {
+        strawberry: 'strawberries',
+        blueberry: 'blueberries',
+        cherry: 'cherries',
+        macaron: 'macarons',
+        chocochip: 'choco chips',
+        sprinkles: 'sprinkles'
+      };
+      const TOPPING_SINGULAR_EN = {
+        strawberry: 'strawberry',
+        blueberry: 'blueberry',
+        cherry: 'cherry',
+        macaron: 'macaron',
+        chocochip: 'choco chip',
+        sprinkles: 'sprinkle'
+      };
+
+      function getSelectionContext(stepIdx) {
+        const prev = steps[stepIdx - 1];
+        if (!prev) return null;
+        const tier = state.tiers[prev.tier];
+
+        if (prev.type === 'shape') {
+          const obj = SHAPES.find((s) => s.id === tier.shape) || SHAPES[0];
+          return {
+            nameID: `kue ${obj.label.id.toLowerCase()}`,
+            nameEN: `${obj.label.en.toLowerCase()} cakes`,
+            dotLabelID: obj.label.id.toLowerCase(),
+            dotLabelEN: obj.label.en.toLowerCase(),
+            iconSvg: obj.svg,
+            dotColor: '#C98A4B',
+            dotBorder: '#8C5824'
+          };
+        }
+        if (prev.type === 'flavor') {
+          const obj = FLAVORS.find((f) => f.id === tier.flavor) || FLAVORS[0];
+          return {
+            nameID: `kue ${obj.label.id.toLowerCase()}`,
+            nameEN: `${obj.label.en.toLowerCase()} cakes`,
+            dotLabelID: obj.label.id.toLowerCase(),
+            dotLabelEN: obj.label.en.toLowerCase(),
+            iconSvg: makeFlavorSvg(obj),
+            dotColor: obj.color,
+            dotBorder: obj.side
+          };
+        }
+        if (prev.type === 'filling') {
+          const obj = FILLINGS.find((f) => f.id === tier.filling) || FILLINGS[0];
+          const isLight = obj.id === 'milk_cream';
+          return {
+            nameID: obj.label.id.toLowerCase(),
+            nameEN: `${obj.label.en.toLowerCase()} drops`,
+            dotLabelID: obj.label.id.toLowerCase(),
+            dotLabelEN: obj.label.en.toLowerCase(),
+            iconSvg: makeFillingSvg(obj),
+            dotColor: isLight ? '#E6C280' : obj.color,
+            dotBorder: isLight ? '#9E7B3B' : '#3B1C0A'
+          };
+        }
+        if (prev.type === 'cream') {
+          const obj = CREAMS.find((c) => c.id === tier.cream) || CREAMS[0];
+          const isLight = obj.id === 'vanilla';
+          return {
+            nameID: `krim ${obj.label.id.toLowerCase()}`,
+            nameEN: `${obj.label.en.toLowerCase()} cream swirls`,
+            dotLabelID: `krim ${obj.label.id.toLowerCase()}`,
+            dotLabelEN: `${obj.label.en.toLowerCase()} cream`,
+            iconSvg: makeCreamSvg(obj),
+            dotColor: isLight ? '#E8C99B' : obj.color,
+            dotBorder: isLight ? '#A17F4E' : obj.shade
+          };
+        }
+        if (prev.type === 'topping') {
+          const obj = TOPPINGS.find((tp) => tp.id === tier.topping) || TOPPINGS[0];
+          return {
+            nameID: obj.label.id.toLowerCase(),
+            nameEN: TOPPING_PLURALS_EN[obj.id] || `${obj.label.en.toLowerCase()}`,
+            dotLabelID: obj.label.id.toLowerCase(),
+            dotLabelEN: TOPPING_SINGULAR_EN[obj.id] || obj.label.en.toLowerCase(),
+            iconSvg: ICON_SVGS[obj.id],
+            dotColor: obj.color,
+            dotBorder: '#2B2118'
+          };
+        }
+        return null;
+      }
+
+      function getNumberPool() {
+        const pool = [];
+        state.activeRanges.forEach((r) => {
+          const [lo, hi] = r.split('-').map(Number);
+          for (let n = lo; n <= hi; n++) pool.push(n);
+        });
+        return pool.length ? [...new Set(pool)].sort((a, b) => a - b) : [6, 7, 8, 9, 10];
+      }
+
+      function pickFromPool(pool) {
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      function makeUniqueChoices(answer, minVal, maxVal) {
+        const set = new Set([answer]);
+        let guard = 0;
+        // First pass: keep distractors strictly inside [minVal, maxVal]
+        while (set.size < 3 && guard < 40) {
+          guard++;
+          const delta = Math.floor(Math.random() * 7) - 3;
+          const cand = answer + (delta === 0 ? 1 : delta);
+          if (cand >= minVal && cand <= maxVal) set.add(cand);
+        }
+        // Fallback pass: relax bounds slightly if range is narrower than 3 values
+        const relaxLo = Math.max(1, minVal - 1);
+        const relaxHi = maxVal + 2;
+        guard = 0;
+        while (set.size < 3 && guard < 40) {
+          guard++;
+          const delta = Math.floor(Math.random() * 7) - 3;
+          const cand = Math.max(1, answer + (delta === 0 ? 1 : delta));
+          if (cand >= relaxLo && cand <= relaxHi) set.add(cand);
+        }
+        while (set.size < 3) set.add(answer + set.size);
+        return [...set].sort((a, b) => a - b);
+      }
+
+      function makeQuizOnce(stepIdx) {
+        const pool = getNumberPool();
+        const minVal = Math.min(...pool);
+        const maxVal = Math.max(...pool);
+        const modes = state.hardMode
+          ? ['count', 'compare', 'tenframe', 'sequence']
+          : ['count'];
+        const mode = modes[Math.floor(Math.random() * modes.length)];
+        const ctx = getSelectionContext(stepIdx);
+        const svgList = [
+          ICON_SVGS.strawberry,
+          ICON_SVGS.blueberry,
+          ICON_SVGS.cherry,
+          ICON_SVGS.chocochip,
+          ICON_SVGS.star,
+          ICON_SVGS.cupcake
+        ];
+        const iconSvg = ctx ? ctx.iconSvg : svgList[Math.floor(Math.random() * svgList.length)];
+        const itemNameID = ctx ? ctx.nameID : 'kue';
+        const itemNameEN = ctx ? ctx.nameEN : 'items';
+        const dotLabelID = ctx ? ctx.dotLabelID : 'kue';
+        const dotLabelEN = ctx ? ctx.dotLabelEN : 'cake';
+        const dotColor = ctx ? ctx.dotColor : null;
+        const dotBorder = ctx ? ctx.dotBorder : null;
+
+        if (mode === 'compare') {
+          const a = pickFromPool(pool);
+          const others = pool.filter((n) => n !== a);
+          const b = others.length ? pickFromPool(others) : (a > 1 ? a - 1 : a + 1);
+          const askMore = Math.random() > 0.5;
+          const answer = askMore ? (a > b ? 'A' : 'B') : (a < b ? 'A' : 'B');
+          return { mode, a, b, askMore, answer, iconSvg, itemNameID, itemNameEN, dotLabelID, dotLabelEN, dotColor, dotBorder };
+        }
+
+        if (mode === 'sequence') {
+          const target = pickFromPool(pool);
+          const minStart = Math.max(minVal, target - 3);
+          const maxStart = Math.min(target, maxVal - 3);
+          let start;
+          if (maxStart >= minStart) {
+            const prefMax = Math.min(target - 1, maxStart);
+            const upper = prefMax >= minStart ? prefMax : maxStart;
+            start = minStart + Math.floor(Math.random() * (upper - minStart + 1));
+          } else {
+            start = Math.max(1, target - Math.floor(Math.random() * 3));
+          }
+          const seq = [start, start + 1, start + 2, start + 3];
+          const blankIdx = target - start;
+          const answer = seq[blankIdx];
+          return { mode, seq, blankIdx, answer, itemNameID, itemNameEN, dotLabelID, dotLabelEN, choices: makeUniqueChoices(answer, minVal, maxVal) };
+        }
+
+        const target = pickFromPool(pool);
+        return { mode, target, answer: target, iconSvg, itemNameID, itemNameEN, dotLabelID, dotLabelEN, dotColor, dotBorder, choices: makeUniqueChoices(target, minVal, maxVal) };
+      }
+
+      function makeQuiz(stepIdx) {
+        let q = makeQuizOnce(stepIdx);
+        for (let attempt = 0; attempt < 3; attempt++) {
+          const sig = `${q.mode}:${q.answer}`;
+          if (sig !== state.lastQuizSignature) break;
+          q = makeQuizOnce(stepIdx);
+        }
+        state.lastQuizSignature = `${q.mode}:${q.answer}`;
+        return q;
+      }
+
+      function buildTrackerGrid(count, iconSvg, keyPrefix, isPlate = false) {
+        const isCompact = count > 10;
+
+        const makeToken = (index) => {
+          const tokenKey = `${keyPrefix}-${index}`;
+          const el = document.createElement('div');
+          el.className = 'count-token' + (isPlate ? ' plate-size' : '') + (isCompact ? ' compact-11-20' : '');
+          el.setAttribute('role', 'button');
+          el.tabIndex = 0;
+          const isLit = state.litItems.has(tokenKey);
+          if (isLit) el.classList.add('counted');
+          el.setAttribute('aria-pressed', isLit ? 'true' : 'false');
+          el.innerHTML = iconSvg;
+          const toggleToken = (e) => {
+            e.stopPropagation();
+            if (state.litItems.has(tokenKey)) {
+              state.litItems.delete(tokenKey);
+              el.classList.remove('counted');
+              el.setAttribute('aria-pressed', 'false');
+              playPop();
+            } else {
+              state.litItems.add(tokenKey);
+              el.classList.add('counted');
+              el.setAttribute('aria-pressed', 'true');
+              playChime(state.litItems.size - 1);
+            }
+          };
+          el.onclick = toggleToken;
+          el.onkeydown = (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              toggleToken(e);
+            }
+          };
+          return el;
+        };
+
+        if (count > 10) {
+          const grid = document.createElement('div');
+          grid.className = 'tracker-grid-5';
+          for (let i = 0; i < count; i++) grid.appendChild(makeToken(i));
+          return grid;
+        }
+
+        const wrap = document.createElement('div');
+        wrap.className = 'tracker-rows';
+        const rowCounts = count <= 2 ? [count] : [Math.ceil(count / 2), Math.floor(count / 2)];
+        let idx = 0;
+        rowCounts.forEach((len) => {
+          const row = document.createElement('div');
+          row.className = 'tracker-row';
+          for (let i = 0; i < len; i++) row.appendChild(makeToken(idx++));
+          wrap.appendChild(row);
+        });
+        return wrap;
+      }
+
+      function getParentGuideText(current, isID) {
+        if (!current) return '';
+        const safeName = escapeHtml(state.childName);
+        if (current.type === 'quiz' && state.quiz) {
+          const m = state.quiz.mode;
+          if (m === 'count') {
+            return isID
+              ? '<strong>Panduan Orang Tua:</strong> Ajak anak mengetuk setiap gambar hingga menyala sambil berhitung, lalu pilih angka &amp; tekan Jawab.'
+              : '<strong>Parent Guide:</strong> Tap each item to light it up while counting aloud, pick a number, then tap Check.';
+          }
+          if (m === 'compare') {
+            return isID
+              ? '<strong>Panduan Orang Tua:</strong> Ketuk gambar di Piring A &amp; B untuk menghitungnya, lalu pilih piring yang tepat &amp; tekan Jawab.'
+              : '<strong>Parent Guide:</strong> Tap items in Plate A &amp; B to count them, then select the right plate &amp; tap Check.';
+          }
+          if (m === 'tenframe') {
+            return isID
+              ? '<strong>Panduan Orang Tua:</strong> Bantu anak melihat kelompok 5 di baris atas tanpa menghitung ulang.'
+              : '<strong>Parent Guide:</strong> Help your child spot the group of 5 on the top row.';
+          }
+          if (m === 'sequence') {
+            return isID
+              ? '<strong>Panduan Orang Tua:</strong> Bacakan urutan angka bersama agar anak mendengar angka yang hilang.'
+              : '<strong>Parent Guide:</strong> Read the sequence aloud together to hear the missing number.';
+          }
+        }
+        return isID
+          ? `<strong>Panduan Orang Tua:</strong> Bacakan nama pilihan bersama ${safeName}, lalu tekan Lanjut jika sudah cocok.`
+          : `<strong>Parent Guide:</strong> Read the small captions with ${safeName}, then press Next when ready.`;
+      }
+
+      // ==================== UI RENDERING ====================
+      function renderSvgOptionButton(svgHtml, caption, isActive, onClick) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-btn' + (isActive ? ' active' : '');
+        btn.innerHTML = svgHtml;
+        if (caption) {
+          const cap = document.createElement('span');
+          cap.className = 'option-caption';
+          cap.textContent = caption;
+          btn.appendChild(cap);
+        }
+        btn.onclick = onClick;
+        return btn;
+      }
+
+      function render() {
+        const isID = state.lang === 'id';
+        const appRoot = document.getElementById('appRoot');
+        const wasCompleted = appRoot.classList.contains('is-completed');
+        appRoot.classList.toggle('is-completed', state.completed);
+        if (wasCompleted !== state.completed) {
+          setTimeout(updateCameraForViewport, 50);
+          setTimeout(updateCameraForViewport, 360);
+        }
+
+        document.documentElement.lang = isID ? 'id' : 'en';
+        document.title = isID
+          ? `Kue Buatan ${state.childName} - 3D Isometric Cake Builder`
+          : `${state.childName}'s Cake - 3D Isometric Cake Builder`;
+
+        document.getElementById('brandTitle').textContent = isID
+          ? `Kue Buatan ${state.childName}`
+          : `${state.childName}'s Cake`;
+        document.getElementById('childBadge').textContent = state.completed
+          ? (isID ? `🎉 Kue Buatan ${state.childName} Selesai!` : `🎉 ${state.childName}'s Cake is Ready!`)
+          : state.childName;
+
+        const fsBtn = document.getElementById('fsBtn');
+        fsBtn.title = isID ? 'Layar Penuh' : 'Fullscreen';
+        fsBtn.setAttribute('aria-label', isID ? 'Layar Penuh' : 'Fullscreen');
+
+        const langBtn = document.getElementById('langBtn');
+        langBtn.textContent = isID ? 'ID' : 'EN';
+        langBtn.setAttribute('aria-label', isID ? 'Ganti Bahasa' : 'Switch Language');
+
+        const soundBtn = document.getElementById('soundBtn');
+        soundBtn.innerHTML = state.sound ? SPEAKER_ON_SVG : SPEAKER_OFF_SVG;
+        soundBtn.setAttribute('aria-label', isID ? (state.sound ? 'Matikan Suara' : 'Nyalakan Suara') : (state.sound ? 'Mute Sound' : 'Unmute Sound'));
+
+        const photoBtn = document.getElementById('photoBtn');
+        photoBtn.innerHTML = isID
+          ? '📷<span class="foto-label"> Foto</span>'
+          : '📷<span class="foto-label"> Photo</span>';
+        photoBtn.setAttribute('aria-label', isID ? 'Simpan Foto' : 'Save Photo');
+
+        const settingsBtn = document.getElementById('settingsBtn');
+        settingsBtn.title = isID ? 'Pengaturan Orang Tua' : 'Parent Settings';
+        settingsBtn.setAttribute('aria-label', isID ? 'Pengaturan' : 'Settings');
+
+        const backBtn = document.getElementById('backBtn');
+        backBtn.setAttribute('aria-label', isID ? 'Kembali' : 'Back');
+        backBtn.disabled = !state.completed && state.step === 0;
+
+        document.getElementById('dragHint').textContent = isID ? '↔ Geser untuk putar' : '↔ Drag to spin';
+
+        // Localize Settings modal
+        document.getElementById('settingsHeading').textContent = isID ? 'Pengaturan Orang Tua' : 'Parent Settings';
+        document.getElementById('lblName').textContent = isID ? 'Nama Anak' : "Child's Name";
+        document.getElementById('lblRange').textContent = isID
+          ? 'Rentang Angka Soal (bisa pilih lebih dari satu)'
+          : 'Number Ranges (select one or more)';
+        document.getElementById('lblHard').textContent = isID
+          ? 'Mode Tantangan (Perbandingan, Ten-Frame & Urutan)'
+          : 'Challenge Mode (Compare, Ten-Frame & Sequence)';
+        document.getElementById('closeSettingsBtn').textContent = isID ? 'Batal' : 'Cancel';
+        document.getElementById('saveSettingsBtn').textContent = isID ? 'Simpan' : 'Save';
+
+        const isQuizStep = !state.completed && steps[state.step]?.type === 'quiz';
+        const skipBtnEl = document.getElementById('skipBtn');
+        skipBtnEl.classList.toggle('visible', isQuizStep);
+        skipBtnEl.title = isID ? 'Lewati Soal' : 'Skip Question';
+        skipBtnEl.setAttribute('aria-label', isID ? 'Lewati Soal' : 'Skip Question');
+
+        const pct = state.completed ? 100 : Math.round((state.step / steps.length) * 100);
+        document.getElementById('progressBar').style.width = `${pct}%`;
+
+        updateCameraForViewport();
+
+        const inner = document.getElementById('stepInner');
+        const actions = document.getElementById('panelActions');
+        const titleEl = document.getElementById('stepTitle');
+        inner.innerHTML = '';
+        actions.innerHTML = '';
+
+        if (state.completed) {
+          const btnRow = document.createElement('div');
+          btnRow.className = 'celebration-actions';
+
+          const blowBtn = document.createElement('button');
+          blowBtn.type = 'button';
+          blowBtn.className = 'celebration-btn blow';
+          blowBtn.textContent = state.candlesLit
+            ? (isID ? '🕯️ Tiup Lilin' : '🕯️ Blow Candles')
+            : (isID ? '✨ Nyalakan Lilin' : '✨ Relight Candles');
+          blowBtn.onclick = () => {
+            if (state.candlesLit) {
+              state.candlesLit = false;
+              playSwoosh();
+              rebuildCake();
+              spawnSmokePuffs();
+            } else {
+              state.candlesLit = true;
+              playConfirm();
+              rebuildCake();
+            }
+            render();
+          };
+
+          const restartBtn = document.createElement('button');
+          restartBtn.type = 'button';
+          restartBtn.className = 'celebration-btn replay';
+          restartBtn.textContent = isID ? '🔄 Main Lagi' : '🔄 Play Again';
+          restartBtn.onclick = resetGame;
+
+          btnRow.append(blowBtn, restartBtn);
+          inner.appendChild(btnRow);
+          document.getElementById('parentGuide').innerHTML = '';
+          return;
+        }
+
+        const current = steps[state.step];
+        const tier = state.tiers[current.tier];
+        const tierNum = current.tier + 1;
+
+        if (!tier.unlocked) {
+          tier.unlocked = true;
+          rebuildCake();
+        }
+
+        document.getElementById('stepMeta').textContent = isID
+          ? `TINGKAT ${tierNum} • LANGKAH ${state.step + 1} / ${steps.length}`
+          : `TIER ${tierNum} • STEP ${state.step + 1} / ${steps.length}`;
+
+        if (current.type !== 'quiz') {
+          const grid = document.createElement('div');
+          grid.className = current.type === 'filling' ? 'options-grid-2x2' : 'options-grid-3x2';
+          let canConfirm = false;
+
+          if (current.type === 'shape') {
+            titleEl.textContent = isID ? 'Pilih bentuk kue' : 'Choose cake shape';
+            canConfirm = Boolean(tier.shape);
+            SHAPES.forEach((s) => {
+              grid.appendChild(
+                renderSvgOptionButton(s.svg, s.label[state.lang], tier.shape === s.id, () => {
+                  tier.shape = s.id;
+                  playPop();
+                  rebuildCake();
+                  render();
+                })
+              );
+            });
+          } else if (current.type === 'flavor') {
+            titleEl.textContent = isID ? 'Pilih rasa kue' : 'Choose sponge flavor';
+            canConfirm = Boolean(tier.flavor);
+            FLAVORS.forEach((f) => {
+              grid.appendChild(
+                renderSvgOptionButton(makeFlavorSvg(f), f.label[state.lang], tier.flavor === f.id, () => {
+                  tier.flavor = f.id;
+                  playPop();
+                  rebuildCake();
+                  render();
+                })
+              );
+            });
+          } else if (current.type === 'filling') {
+            titleEl.textContent = isID ? 'Pilih isian kue' : 'Choose glossy filling';
+            canConfirm = Boolean(tier.filling);
+            FILLINGS.forEach((f) => {
+              grid.appendChild(
+                renderSvgOptionButton(makeFillingSvg(f), f.label[state.lang], tier.filling === f.id, () => {
+                  tier.filling = f.id;
+                  playPop();
+                  rebuildCake();
+                  render();
+                })
+              );
+            });
+          } else if (current.type === 'cream') {
+            titleEl.textContent = isID ? 'Pilih krim kue' : 'Choose frosting cream';
+            canConfirm = Boolean(tier.cream);
+            CREAMS.forEach((c) => {
+              grid.appendChild(
+                renderSvgOptionButton(makeCreamSvg(c), c.label[state.lang], tier.cream === c.id, () => {
+                  tier.cream = c.id;
+                  playPop();
+                  rebuildCake();
+                  render();
+                })
+              );
+            });
+          } else if (current.type === 'topping') {
+            titleEl.textContent = isID ? 'Pilih topping kue' : 'Choose cake topping';
+            canConfirm = Boolean(tier.topping);
+            TOPPINGS.forEach((tp) => {
+              const svgWrapped = `<div class="option-svg" style="display:flex;align-items:center;justify-content:center;padding:4px;">${ICON_SVGS[tp.id]}</div>`;
+              grid.appendChild(
+                renderSvgOptionButton(svgWrapped, tp.label[state.lang], tier.topping === tp.id, () => {
+                  tier.topping = tp.id;
+                  playPop();
+                  rebuildCake();
+                  render();
+                })
+              );
+            });
+          }
+
+          inner.appendChild(grid);
+
+          const confirmBtn = document.createElement('button');
+          confirmBtn.type = 'button';
+          confirmBtn.className = 'confirm-btn';
+          confirmBtn.textContent = isID ? '✓ Lanjut' : '✓ Next';
+          confirmBtn.disabled = !canConfirm;
+          confirmBtn.onclick = () => {
+            playConfirm();
+            state.quiz = null;
+            state.selectedAnswer = null;
+            state.quizWrong = false;
+            state.litItems.clear();
+            state.step++;
+            render();
+          };
+          actions.appendChild(confirmBtn);
+        } else {
+          if (!state.quiz) {
+            state.quiz = makeQuiz(state.step);
+            state.selectedAnswer = null;
+            state.quizWrong = false;
+            state.litItems.clear();
+          }
+          const q = state.quiz;
+          const itemLabel = isID ? q.itemNameID : q.itemNameEN;
+          const dotLabel = isID ? (q.dotLabelID || q.itemNameID) : (q.dotLabelEN || q.itemNameEN);
+
+          if (q.mode === 'compare') {
+            const lead = isID
+              ? `Piring mana yang ${itemLabel}-nya`
+              : `Which plate has`;
+            const keyword = q.askMore
+              ? (isID ? 'LEBIH BANYAK?' : `MORE ${itemLabel.toUpperCase()}?`)
+              : (isID ? 'LEBIH SEDIKIT?' : `FEWER ${itemLabel.toUpperCase()}?`);
+            titleEl.innerHTML = `<span class="compare-lead">${escapeHtml(lead)}</span><span class="compare-keyword">${escapeHtml(keyword)}</span>`;
+
+            const platesStack = document.createElement('div');
+            platesStack.className = 'plates-stack';
+            platesStack.setAttribute('role', 'radiogroup');
+
+            [['A', q.a], ['B', q.b]].forEach(([label, count]) => {
+              const isSelected = state.selectedAnswer === label;
+              const card = document.createElement('div');
+              card.className = 'plate-card' + (isSelected ? ' selected' : '');
+              card.setAttribute('role', 'radio');
+              card.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+              card.tabIndex = 0;
+
+              const hdr = document.createElement('div');
+              hdr.className = 'plate-header';
+              const lbl = document.createElement('div');
+              lbl.className = 'plate-label';
+              const radio = document.createElement('span');
+              radio.className = 'plate-radio';
+              radio.textContent = isSelected ? '✓' : '';
+              lbl.append(radio, document.createTextNode(isID ? `Piring ${label}` : `Plate ${label}`));
+              hdr.appendChild(lbl);
+
+              const tracker = buildTrackerGrid(count, q.iconSvg, `plate-${label}`, true);
+              card.append(hdr, tracker);
+
+              const selectPlate = () => {
+                state.selectedAnswer = label;
+                state.quizWrong = false;
+                playPop();
+                render();
+              };
+              card.onclick = selectPlate;
+              card.onkeydown = (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  selectPlate();
+                }
+              };
+              platesStack.appendChild(card);
+            });
+            inner.appendChild(platesStack);
+          } else {
+            const box = document.createElement('div');
+            box.className = 'quiz-box';
+
+            if (q.mode === 'count') {
+              titleEl.textContent = isID
+                ? `Ketuk & hitung jumlah ${itemLabel}!`
+                : `Tap & count the ${itemLabel}!`;
+              box.appendChild(buildTrackerGrid(q.target, q.iconSvg, 'count', false));
+            } else if (q.mode === 'tenframe') {
+              titleEl.textContent = isID
+                ? `Ada berapa titik ${dotLabel} di Ten-Frame?`
+                : `How many ${dotLabel} dots in the Ten-Frame?`;
+              const wrap = document.createElement('div');
+              wrap.className = 'ten-frames-wrap';
+              const frameCount = q.target > 10 ? 2 : 1;
+              for (let f = 0; f < frameCount; f++) {
+                const tf = document.createElement('div');
+                tf.className = 'ten-frame' + (frameCount === 2 ? ' double' : '');
+                for (let c = 0; c < 10; c++) {
+                  const idx = f * 10 + c;
+                  const cell = document.createElement('div');
+                  cell.className = 'tf-cell';
+                  if (idx < q.target) {
+                    const tokenKey = `tf-${idx}`;
+                    const d = document.createElement('div');
+                    const isLit = state.litItems.has(tokenKey);
+                    d.className = 'tf-dot' + (isLit ? ' counted' : '');
+                    d.setAttribute('role', 'button');
+                    d.tabIndex = 0;
+                    d.setAttribute('aria-pressed', isLit ? 'true' : 'false');
+                    if (q.dotColor) {
+                      d.style.setProperty('--dot-bg', q.dotColor);
+                      d.style.setProperty('--dot-border', q.dotBorder || '#2b2118');
+                    }
+                    const toggleDot = () => {
+                      if (state.litItems.has(tokenKey)) {
+                        state.litItems.delete(tokenKey);
+                        d.classList.remove('counted');
+                        d.setAttribute('aria-pressed', 'false');
+                        playPop();
+                      } else {
+                        state.litItems.add(tokenKey);
+                        d.classList.add('counted');
+                        d.setAttribute('aria-pressed', 'true');
+                        playChime(state.litItems.size - 1);
+                      }
+                    };
+                    d.onclick = toggleDot;
+                    d.onkeydown = (e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        toggleDot();
+                      }
+                    };
+                    cell.appendChild(d);
+                  }
+                  tf.appendChild(cell);
+                }
+                wrap.appendChild(tf);
+              }
+              box.appendChild(wrap);
+            } else if (q.mode === 'sequence') {
+              titleEl.textContent = isID ? 'Angka berapa yang hilang?' : 'Which number is missing?';
+              const row = document.createElement('div');
+              row.className = 'seq-row';
+              q.seq.forEach((n, idx) => {
+                const chip = document.createElement('div');
+                chip.className = 'seq-chip' + (idx === q.blankIdx ? ' blank' : '');
+                chip.textContent = idx === q.blankIdx ? '?' : String(n);
+                row.appendChild(chip);
+              });
+              box.appendChild(row);
+            }
+
+            inner.appendChild(box);
+
+            const ansGrid = document.createElement('div');
+            ansGrid.className = 'answer-grid';
+            q.choices.forEach((num) => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'answer-btn' + (state.selectedAnswer === num ? ' selected' : '');
+              btn.textContent = String(num);
+              btn.onclick = () => {
+                state.selectedAnswer = num;
+                state.quizWrong = false;
+                playPop();
+                render();
+              };
+              ansGrid.appendChild(btn);
+            });
+            actions.appendChild(ansGrid);
+          }
+
+          const actionRow = document.createElement('div');
+          actionRow.className = 'quiz-action-row';
+
+          const checkBtn = document.createElement('button');
+          checkBtn.type = 'button';
+          checkBtn.className = 'confirm-btn';
+          checkBtn.textContent = isID ? '✓ Jawab' : '✓ Check';
+          checkBtn.disabled = state.selectedAnswer === null || state.isTransitioning;
+          checkBtn.onclick = () => checkQuizAnswer();
+
+          actionRow.appendChild(checkBtn);
+          actions.appendChild(actionRow);
+
+          if (state.quizWrong) {
+            const feedbackEl = document.createElement('div');
+            feedbackEl.className = 'feedback';
+            feedbackEl.textContent = isID ? 'Coba hitung lagi ya!' : 'Try counting again!';
+            actions.appendChild(feedbackEl);
+          }
+        }
+
+        document.getElementById('parentGuide').innerHTML = getParentGuideText(current, isID);
+      }
+
+      function clearQuizOverlay() {
+        if (quizOverlayTimer !== null) {
+          clearTimeout(quizOverlayTimer);
+          quizOverlayTimer = null;
+        }
+        const overlay = document.getElementById('quizOverlay');
+        if (overlay) overlay.classList.remove('show');
+        state.isTransitioning = false;
+      }
+
+      function showQuizOverlay(isCorrect, onDone) {
+        clearQuizOverlay();
+        const overlay = document.getElementById('quizOverlay');
+        if (!overlay) {
+          if (onDone) onDone();
+          return;
+        }
+        const isID = state.lang === 'id';
+        const symbol = isCorrect ? '✓' : '✗';
+        const cls = isCorrect ? 'correct' : 'wrong';
+        const text = isCorrect
+          ? (isID ? 'Benar! Hebat!' : 'Correct! Great job!')
+          : (isID ? 'Coba hitung lagi ya!' : 'Try counting again!');
+
+        overlay.innerHTML = `<div class="feedback-badge ${cls}">${symbol}</div><div class="feedback-label ${cls}">${escapeHtml(text)}</div>`;
+        overlay.classList.add('show');
+        state.isTransitioning = true;
+
+        quizOverlayTimer = setTimeout(() => {
+          quizOverlayTimer = null;
+          overlay.classList.remove('show');
+          state.isTransitioning = false;
+          if (onDone) onDone();
+        }, isCorrect ? 880 : 750);
+      }
+
+      function skipQuizStep() {
+        if (state.isTransitioning) return;
+        playPop();
+        state.quiz = null;
+        state.selectedAnswer = null;
+        state.quizWrong = false;
+        state.litItems.clear();
+
+        if (state.step + 1 >= steps.length) {
+          state.completed = true;
+          state.candlesLit = true;
+          rebuildCake();
+          playCelebration();
+        } else {
+          state.step++;
+        }
+        render();
+      }
+
+      function checkQuizAnswer() {
+        if (!state.quiz || state.selectedAnswer === null || state.isTransitioning) return;
+        if (state.selectedAnswer === state.quiz.answer) {
+          playConfirm();
+          showQuizOverlay(true, () => {
+            state.quiz = null;
+            state.selectedAnswer = null;
+            state.quizWrong = false;
+            state.litItems.clear();
+
+            if (state.step + 1 >= steps.length) {
+              state.completed = true;
+              state.candlesLit = true;
+              rebuildCake();
+              playCelebration();
+            } else {
+              state.step++;
+            }
+            render();
+          });
+        } else {
+          playWrong();
+          state.quizWrong = true;
+          showQuizOverlay(false, () => {
+            render();
+          });
+        }
+      }
+
+      function resetGame() {
+        clearQuizOverlay();
+        state.step = 0;
+        state.completed = false;
+        state.candlesLit = true;
+        state.quiz = null;
+        state.selectedAnswer = null;
+        state.quizWrong = false;
+        state.litItems.clear();
+        smoke2d = [];
+        smokeParticles = [];
+        state.tiers.forEach((t, i) => {
+          t.shape = 'round';
+          t.flavor = null;
+          t.filling = null;
+          t.cream = null;
+          t.topping = null;
+          t.unlocked = i === 0;
+        });
+        rebuildCake();
+        render();
+      }
+
+      // ==================== EVENT BINDINGS & ZERO-CRASH BOOT ====================
+      function bindUIEvents() {
+        document.getElementById('backBtn').onclick = () => {
+          clearQuizOverlay();
+          if (state.completed) {
+            state.completed = false;
+            state.step = steps.length - 1;
+            state.quiz = null;
+            state.selectedAnswer = null;
+            state.quizWrong = false;
+            state.litItems.clear();
+            smoke2d = [];
+            smokeParticles = [];
+            rebuildCake();
+            render();
+            return;
+          }
+          if (state.step > 0) {
+            state.quiz = null;
+            state.selectedAnswer = null;
+            state.quizWrong = false;
+            state.litItems.clear();
+            state.step--;
+            const currentTier = steps[state.step].tier;
+            let lockedChanged = false;
+            for (let t = currentTier + 1; t < state.tiers.length; t++) {
+              const tier = state.tiers[t];
+              const isUntouched = tier.flavor === null && tier.filling === null && tier.cream === null && tier.topping === null;
+              if (tier.unlocked && isUntouched) {
+                tier.unlocked = false;
+                lockedChanged = true;
+              }
+            }
+            if (lockedChanged) rebuildCake();
+            render();
+          }
+        };
+
+        document.getElementById('skipBtn').onclick = () => {
+          skipQuizStep();
+        };
+
+        document.getElementById('langBtn').onclick = () => {
+          state.lang = state.lang === 'id' ? 'en' : 'id';
+          savePrefs();
+          render();
+        };
+
+        document.getElementById('soundBtn').onclick = () => {
+          state.sound = !state.sound;
+          savePrefs();
+          render();
+        };
+
+        const fsBtn = document.getElementById('fsBtn');
+        const fsSupported = Boolean(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+        if (!fsSupported) {
+          fsBtn.style.display = 'none';
+        } else {
+          fsBtn.onclick = () => {
+            const docEl = document.documentElement;
+            const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+            if (!fsEl) {
+              const req = docEl.requestFullscreen || docEl.webkitRequestFullscreen;
+              if (req) Promise.resolve(req.call(docEl)).catch(() => {});
+            } else {
+              const exit = document.exitFullscreen || document.webkitExitFullscreen;
+              if (exit) Promise.resolve(exit.call(document)).catch(() => {});
+            }
+          };
+        }
+
+        document.getElementById('photoBtn').onclick = () => {
+          const src = document.getElementById('cakeCanvas');
+          if (!src || src.width === 0 || src.height === 0) return;
+          if (renderMode === 'three' && renderer && scene && camera) {
+            renderer.render(scene, camera);
+          }
+
+          const out = document.createElement('canvas');
+          out.width = 1080;
+          out.height = 860;
+          const g = out.getContext('2d');
+
+          const grad = g.createLinearGradient(0, 0, 0, out.height);
+          grad.addColorStop(0, '#faf4e8');
+          grad.addColorStop(1, '#e7d7c0');
+          g.fillStyle = grad;
+          g.fillRect(0, 0, out.width, out.height);
+
+          for (let x = 36; x < out.width; x += 84) {
+            for (let y = 36; y < out.height; y += 84) {
+              g.fillStyle = 'rgba(184, 93, 59, 0.08)';
+              g.beginPath();
+              g.arc(x, y, 4, 0, Math.PI * 2);
+              g.fill();
+              g.fillStyle = 'rgba(58, 117, 82, 0.07)';
+              g.beginPath();
+              g.arc(x + 42, y + 42, 3.5, 0, Math.PI * 2);
+              g.fill();
+            }
+          }
+
+          const maxW = out.width - 60;
+          const maxH = 700;
+          const scale = Math.min(maxW / src.width, maxH / src.height);
+          const targetW = src.width * scale;
+          const targetH = src.height * scale;
+          g.drawImage(src, (out.width - targetW) / 2, 120 + (maxH - targetH) / 2, targetW, targetH);
+
+          const bannerText = state.completed
+            ? (state.lang === 'id' ? `Kue Buatan ${state.childName} — Berhasil Menyelesaikan Soal!` : `${state.childName}'s Cake — Completed All Challenges!`)
+            : (state.lang === 'id' ? `Kue Buatan ${state.childName}` : `${state.childName}'s Cake`);
+
+          g.fillStyle = 'rgba(255, 250, 242, 0.96)';
+          g.strokeStyle = '#dccab4';
+          g.lineWidth = 3;
+          const bx = 140, by = 32, bw = 800, bh = 68, br = 34;
+          g.beginPath();
+          g.moveTo(bx + br, by);
+          g.arcTo(bx + bw, by, bx + bw, by + bh, br);
+          g.arcTo(bx + bw, by + bh, bx, by + bh, br);
+          g.arcTo(bx, by + bh, bx, by, br);
+          g.arcTo(bx, by, bx + bw, by, br);
+          g.closePath();
+          g.fill();
+          g.stroke();
+
+          g.fillStyle = '#2b2118';
+          g.font = '800 28px Inter, system-ui, sans-serif';
+          g.textAlign = 'center';
+          g.textBaseline = 'middle';
+          g.fillText(bannerText, out.width / 2, by + bh / 2, bw - 48);
+
+          const link = document.createElement('a');
+          link.download = `kue-${state.childName.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'nayra'}.png`;
+          link.href = out.toDataURL('image/png');
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          playConfirm();
+        };
+
+        // Parent Settings Modal
+        const modal = document.getElementById('settingsModal');
+        const childNameInput = document.getElementById('childNameInput');
+        let draftRanges = [...state.activeRanges];
+
+        function syncPinUI() {
+          document.querySelectorAll('#rangePins .range-pin').forEach((btn) => {
+            btn.classList.toggle('selected', draftRanges.includes(btn.dataset.range));
+          });
+        }
+
+        function saveSettings() {
+          clearQuizOverlay();
+          state.childName = childNameInput.value.trim().slice(0, 24) || 'Nayra';
+          state.activeRanges = draftRanges.length ? [...draftRanges] : ['6-10'];
+          state.hardMode = document.getElementById('hardModeInput').checked;
+          state.quiz = null;
+          state.selectedAnswer = null;
+          state.quizWrong = false;
+          state.litItems.clear();
+          savePrefs();
+          modal.classList.remove('open');
+          render();
+        }
+
+        document.querySelectorAll('#rangePins .range-pin').forEach((btn) => {
+          btn.onclick = () => {
+            const val = btn.dataset.range;
+            if (draftRanges.includes(val)) {
+              if (draftRanges.length > 1) draftRanges = draftRanges.filter((r) => r !== val);
+            } else {
+              draftRanges.push(val);
+            }
+            playPop();
+            syncPinUI();
+          };
+        });
+
+        document.getElementById('settingsBtn').onclick = () => {
+          childNameInput.value = state.childName;
+          document.getElementById('hardModeInput').checked = state.hardMode;
+          draftRanges = [...state.activeRanges];
+          syncPinUI();
+          modal.classList.add('open');
+        };
+        document.getElementById('closeSettingsBtn').onclick = () => modal.classList.remove('open');
+        document.getElementById('saveSettingsBtn').onclick = saveSettings;
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) modal.classList.remove('open');
+        });
+        childNameInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            saveSettings();
+          }
+        });
+        window.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && modal.classList.contains('open')) {
+            modal.classList.remove('open');
+          }
+        });
+
+        // Drag to spin 360° (multi-touch safe)
+        const cakeCanvas = document.getElementById('cakeCanvas');
+        cakeCanvas.addEventListener('pointerdown', (e) => {
+          if (activePointerId !== null) return;
+          activePointerId = e.pointerId;
+          isDragging = true;
+          lastPointerX = e.clientX;
+          try { cakeCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+        });
+        window.addEventListener('pointermove', (e) => {
+          if (!isDragging || e.pointerId !== activePointerId) return;
+          targetRotY += (e.clientX - lastPointerX) * 0.012;
+          lastPointerX = e.clientX;
+        });
+        const endDrag = (e) => {
+          if (e.pointerId !== activePointerId) return;
+          try { cakeCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+          isDragging = false;
+          activePointerId = null;
+        };
+        window.addEventListener('pointerup', endDrag);
+        window.addEventListener('pointercancel', endDrag);
+
+        window.addEventListener('resize', updateCameraForViewport);
+        window.addEventListener('orientationchange', () => setTimeout(updateCameraForViewport, 120));
+      }
+
+      // Boot UI immediately on DOMContentLoaded, then initialize 3D/2D canvas on next animation frame
+      document.addEventListener('DOMContentLoaded', () => {
+        bindUIEvents();
+        render();
+        requestAnimationFrame(() => {
+          initCakeEngine();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
