@@ -451,6 +451,83 @@
       max-width: 380px;
     }
 
+    .options-grid-3x3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      width: 100%;
+    }
+    .options-grid-3x3 .option-btn {
+      min-height: clamp(56px, 8dvh, 78px);
+      padding: 4px 3px 4px;
+      gap: 2px;
+      border-radius: 12px;
+    }
+    .options-grid-3x3 .option-svg {
+      width: clamp(36px, 9.8vw, 50px);
+      height: clamp(36px, 9.8vw, 50px);
+    }
+    .options-grid-3x3 .option-caption {
+      font-size: 9.8px;
+    }
+
+    .pager-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      margin-top: 2px;
+    }
+    .pager-btn {
+      height: 32px;
+      min-width: 38px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: #ffffff;
+      color: var(--ink);
+      font-size: 0.85rem;
+      font-weight: 800;
+      box-shadow: 0 2px 5px rgba(64, 42, 24, 0.06);
+    }
+    .pager-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #fff9f2;
+    }
+    .pager-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    .pager-info {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .pager-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .pager-dot {
+      width: 9px;
+      height: 9px;
+      min-width: 9px;
+      padding: 0;
+      border-radius: 999px;
+      border: none;
+      background: #d8c7b2;
+      transition: width 0.18s ease, background-color 0.18s ease;
+    }
+    .pager-dot.active {
+      width: 22px;
+      background: var(--accent);
+    }
+
     .option-btn {
       padding: 6px 4px 5px;
       border-radius: 14px;
@@ -625,14 +702,14 @@
       padding: 3px;
     }
     .count-token.plate-size {
-      width: clamp(38px, min(13.8vw, 6.2dvh), 54px);
-      height: clamp(38px, min(13.8vw, 6.2dvh), 54px);
-      padding: 3.5px;
+      width: clamp(34px, min(12vw, 5.8dvh), 50px);
+      height: clamp(34px, min(12vw, 5.8dvh), 50px);
+      padding: 3px;
     }
     .count-token.plate-size.compact-11-20 {
-      width: clamp(29px, min(11.4vw, 4.4dvh), 42px);
-      height: clamp(29px, min(11.4vw, 4.4dvh), 42px);
-      padding: 2.5px;
+      width: clamp(26px, min(9.8vw, 4.2dvh), 38px);
+      height: clamp(26px, min(9.8vw, 4.2dvh), 38px);
+      padding: 2px;
     }
     .count-token svg {
       width: 100%;
@@ -647,11 +724,11 @@
       transform: scale(1.08);
     }
 
-    /* Strictly Vertical Stacked Comparison Plates (Atas-Bawah) */
+    /* Compact Comparison Plates with Right-Side Checklist Button */
     .plates-stack {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 7px;
       width: 100%;
     }
     .plate-card {
@@ -661,9 +738,9 @@
       border: 2.5px solid var(--border);
       border-radius: 14px;
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
+      flex-direction: row;
+      align-items: stretch;
+      gap: 8px;
       cursor: pointer;
       touch-action: manipulation;
       box-shadow: 0 2px 8px rgba(64, 42, 24, 0.06);
@@ -673,42 +750,91 @@
       border-color: var(--accent);
     }
     .plate-card.selected {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(184, 93, 59, 0.25);
+      background: #eefaf3;
+      border-color: var(--success);
+      box-shadow: 0 0 0 3px rgba(31, 138, 91, 0.22);
+    }
+    .plate-main {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .plate-card .tracker-rows {
+      gap: 3px;
+    }
+    .plate-card .tracker-row,
+    .plate-card .tracker-grid-5 {
+      gap: 3px;
     }
     .plate-header {
       width: 100%;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      justify-content: flex-start;
+      gap: 6px;
     }
     .plate-label {
-      font-size: clamp(0.76rem, 3vw, 0.88rem);
+      font-size: clamp(0.76rem, 2.9vw, 0.88rem);
       font-weight: 800;
       color: var(--muted);
       display: inline-flex;
       align-items: center;
       gap: 6px;
     }
-    .plate-radio {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      border: 2px solid var(--border);
+    .plate-card.selected .plate-label {
+      color: #176e47;
+    }
+    .plate-check-btn {
+      flex: 0 0 auto;
+      width: clamp(54px, 15vw, 68px);
+      min-height: 56px;
+      padding: 6px 4px;
+      border-radius: 12px;
+      border: 2.5px solid #cbb59c;
+      background: #fdf8f0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--muted);
+      font-size: 0.68rem;
+      font-weight: 800;
+      touch-action: manipulation;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.08s ease;
+    }
+    .plate-check-btn:hover {
+      border-color: var(--success);
+      background: #f2fbf6;
+    }
+    .plate-check-box {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 2.5px solid #bfa78a;
       background: #ffffff;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 11px;
+      font-size: 1.05rem;
       font-weight: 900;
-      color: #ffffff;
-      flex-shrink: 0;
+      color: rgba(184, 93, 59, 0.25);
+      line-height: 1;
     }
-    .plate-card.selected .plate-radio {
-      background: var(--accent);
-      border-color: var(--accent);
+    .plate-card.selected .plate-check-btn {
+      background: linear-gradient(135deg, #27ae60, #1f8a5b);
+      border-color: #176e47;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(31, 138, 91, 0.28);
+    }
+    .plate-card.selected .plate-check-box {
+      background: #ffffff;
+      border-color: #ffffff;
+      color: #1f8a5b;
     }
 
     /* Extra-Large Tappable Ten-Frame & Double Ten-Frame */
@@ -1352,6 +1478,14 @@
         padding: 6px 10px;
         gap: 4px;
       }
+      .options-grid-3x3 .option-btn {
+        min-height: 46px;
+        padding: 2px;
+      }
+      .options-grid-3x3 .option-svg {
+        width: 30px;
+        height: 30px;
+      }
       .option-btn {
         min-height: 56px;
         padding: 3px;
@@ -1417,6 +1551,21 @@
         gap: 12px;
         max-width: 580px;
       }
+      .options-grid-3x3 {
+        gap: 9px;
+        max-width: 580px;
+      }
+      .options-grid-3x3 .option-btn {
+        min-height: 82px;
+        padding: 6px 5px;
+      }
+      .options-grid-3x3 .option-svg {
+        width: 50px;
+        height: 50px;
+      }
+      .options-grid-3x3 .option-caption {
+        font-size: 11px;
+      }
       .option-btn {
         min-height: 92px;
         padding: 8px 6px;
@@ -1474,6 +1623,20 @@
       }
       .options-grid-3x2 {
         gap: 12px;
+      }
+      .options-grid-3x3 {
+        gap: 10px;
+      }
+      .options-grid-3x3 .option-btn {
+        min-height: 88px;
+        padding: 6px 5px;
+      }
+      .options-grid-3x3 .option-svg {
+        width: 54px;
+        height: 54px;
+      }
+      .options-grid-3x3 .option-caption {
+        font-size: 11.5px;
       }
       .option-btn {
         min-height: 96px;
@@ -1678,6 +1841,51 @@
           id: 'hex',
           label: { id: 'Segi Enam', en: 'Hexagon' },
           svg: '<svg class="option-svg" viewBox="0 0 64 64"><polygon points="9,27 20,41 20,51 9,37" fill="#BFA277" stroke="#8C6D46" stroke-width="1.8" stroke-linejoin="round"/><polygon points="20,41 44,41 44,51 20,51" fill="#CEB389" stroke="#8C6D46" stroke-width="1.8" stroke-linejoin="round"/><polygon points="44,41 55,27 55,37 44,51" fill="#DBC29B" stroke="#8C6D46" stroke-width="1.8" stroke-linejoin="round"/><polygon points="20,13 44,13 55,27 44,41 20,41 9,27" fill="#F0DFC2" stroke="#8C6D46" stroke-width="1.8" stroke-linejoin="round"/></svg>'
+        },
+        {
+          id: 'flower',
+          label: { id: 'Bunga', en: 'Flower' },
+          svg: '<svg class="option-svg" viewBox="0 0 64 64"><path d="M12,26 L12,37 C12,48 22,55 32,55 C42,55 52,48 52,37 L52,26 Z" fill="#C9AE84" stroke="#8C6D46" stroke-width="1.8" stroke-linejoin="round"/><path d="M32,10 C37,10 39,14 43,14 C49,14 52,19 49,24 C54,28 53,34 47,36 C49,42 44,46 38,44 C35,49 29,49 26,44 C20,46 15,42 17,36 C11,34 10,28 15,24 C12,19 15,14 21,14 C25,14 27,10 32,10 Z" fill="#F0DFC2" stroke="#8C6D46" stroke-width="1.8" stroke-linejoin="round"/></svg>'
+        },
+        {
+          id: 'cloud',
+          label: { id: 'Awan', en: 'Cloud' },
+          svg: '<svg class="option-svg" viewBox="0 0 64 64"><path d="M11,30 L11,40 C11,48 20,52 32,52 C44,52 53,48 53,40 L53,30 Z" fill="#C9AE84" stroke="#8C6D46" stroke-width="1.8" stroke-linejoin="round"/><path d="M18,39 C11,39 9,31 15,27 C14,20 20,15 26,18 C29,12 39,12 42,19 C49,18 54,24 51,30 C56,34 53,40 46,39 Z" fill="#F0DFC2" stroke="#8C6D46" stroke-width="1.8" stroke-linejoin="round"/></svg>'
+        },
+        {
+          id: 'diamond',
+          label: { id: 'Wajik', en: 'Diamond' },
+          svg: '<svg class="option-svg" viewBox="0 0 64 64"><polygon points="10,27 32,42 32,54 10,39" fill="#C2A579" stroke="#8C6D46" stroke-width="1.8" stroke-linejoin="round"/><polygon points="54,27 32,42 32,54 54,39" fill="#D7BD95" stroke="#8C6D46" stroke-width="1.8" stroke-linejoin="round"/><polygon points="32,12 54,27 32,42 10,27" fill="#F0DFC2" stroke="#8C6D46" stroke-width="1.8" stroke-linejoin="round"/></svg>'
+        },
+        {
+          id: 'clover',
+          label: { id: 'Semanggi', en: 'Clover' },
+          svg: '<svg class="option-svg" viewBox="0 0 64 64"><path d="M13,29 L13,40 C13,48 22,54 32,54 C42,54 51,48 51,40 L51,29 Z" fill="#C9AE84" stroke="#8C6D46" stroke-width="1.8" stroke-linejoin="round"/><path d="M32,19 C28,11 16,13 18,22 C11,25 13,34 21,33 C18,41 27,45 32,38 C37,45 46,41 43,33 C51,34 53,25 46,22 C48,13 36,11 32,19 Z" fill="#F0DFC2" stroke="#8C6D46" stroke-width="1.8" stroke-linejoin="round"/></svg>'
+        },
+        {
+          id: 'triangle',
+          label: { id: 'Segitiga', en: 'Triangle' },
+          svg: '<svg class="option-svg" viewBox="0 0 64 64"><polygon points="10,40 54,40 54,52 10,52" fill="#CEB389" stroke="#8C6D46" stroke-width="1.8" stroke-linejoin="round"/><path d="M32,11 L54,40 L10,40 Z" fill="#F0DFC2" stroke="#8C6D46" stroke-width="1.8" stroke-linejoin="round"/></svg>'
+        },
+        {
+          id: 'oval',
+          label: { id: 'Oval', en: 'Oval' },
+          svg: '<svg class="option-svg" viewBox="0 0 64 64"><ellipse cx="32" cy="41" rx="25" ry="10" fill="#C9AE84" stroke="#8C6D46" stroke-width="1.8"/><rect x="7" y="25" width="50" height="16" fill="#C9AE84"/><line x1="7" y1="25" x2="7" y2="41" stroke="#8C6D46" stroke-width="1.8"/><line x1="57" y1="25" x2="57" y2="41" stroke="#8C6D46" stroke-width="1.8"/><ellipse cx="32" cy="25" rx="25" ry="10" fill="#F0DFC2" stroke="#8C6D46" stroke-width="1.8"/></svg>'
+        },
+        {
+          id: 'crescent',
+          label: { id: 'Bulan Sabit', en: 'Crescent' },
+          svg: '<svg class="option-svg" viewBox="0 0 64 64"><path d="M13,29 L13,40 C13,49 23,55 34,55 C44,55 50,51 52,46 L52,36 C44,41 34,37 33,28 Z" fill="#C9AE84" stroke="#8C6D46" stroke-width="1.8" stroke-linejoin="round"/><path d="M48,17 C40,12 26,12 18,19 C11,26 11,36 20,42 C29,48 43,47 50,39 C40,40 32,34 32,26 C32,20 39,16 48,17 Z" fill="#F0DFC2" stroke="#8C6D46" stroke-width="1.8" stroke-linejoin="round"/></svg>'
+        },
+        {
+          id: 'crown',
+          label: { id: 'Mahkota', en: 'Crown' },
+          svg: '<svg class="option-svg" viewBox="0 0 64 64"><polygon points="12,41 52,41 52,52 12,52" fill="#CEB389" stroke="#8C6D46" stroke-width="1.8" stroke-linejoin="round"/><polygon points="12,41 9,21 22,29 32,12 42,29 55,21 52,41" fill="#F0DFC2" stroke="#8C6D46" stroke-width="1.8" stroke-linejoin="round"/></svg>'
+        },
+        {
+          id: 'bear',
+          label: { id: 'Beruang', en: 'Bear' },
+          svg: '<svg class="option-svg" viewBox="0 0 64 64"><path d="M12,30 L12,41 C12,49 21,55 32,55 C43,55 52,49 52,41 L52,30 Z" fill="#C9AE84" stroke="#8C6D46" stroke-width="1.8" stroke-linejoin="round"/><path d="M22,20 C16,13 10,18 14,26 C11,32 14,42 32,44 C50,42 53,32 50,26 C54,18 48,13 42,20 C37,18 27,18 22,20 Z" fill="#F0DFC2" stroke="#8C6D46" stroke-width="1.8" stroke-linejoin="round"/></svg>'
         }
       ];
 
@@ -1691,12 +1899,17 @@
         { id: 'redvelvet', color: '#730C1A', light: '#99182A', side: '#4D0610', label: { id: 'Red Velvet', en: 'Red Velvet' } }
       ];
 
-      // 4 Glossy Fillings
+      // 9 Glossy Fillings (3x3 grid)
       const FILLINGS = [
         { id: 'strawberry_jam', color: '#C41230', shine: '#FF758F', label: { id: 'Selai Stroberi', en: 'Strawberry Jam' } },
         { id: 'caramel', color: '#C46B10', shine: '#FFBD69', label: { id: 'Karamel', en: 'Caramel' } },
         { id: 'milk_cream', color: '#FFF4DE', shine: '#FFFFFF', label: { id: 'Krim Susu', en: 'Milk Cream' } },
-        { id: 'choco_ganache', color: '#2D1307', shine: '#70422D', label: { id: 'Cokelat Ganache', en: 'Choco Ganache' } }
+        { id: 'choco_ganache', color: '#2D1307', shine: '#70422D', label: { id: 'Cokelat Ganache', en: 'Choco Ganache' } },
+        { id: 'blueberry_jam', color: '#3B28A8', shine: '#9D96FF', label: { id: 'Selai Bluberi', en: 'Blueberry Jam' } },
+        { id: 'matcha_cream', color: '#1D8A3E', shine: '#7AE59A', label: { id: 'Krim Matcha', en: 'Matcha Cream' } },
+        { id: 'lemon_curd', color: '#F2B800', shine: '#FFF2A6', label: { id: 'Krim Lemon', en: 'Lemon Curd' } },
+        { id: 'mango_jam', color: '#F77F00', shine: '#FFD199', label: { id: 'Selai Mangga', en: 'Mango Jam' } },
+        { id: 'taro_cream', color: '#8B5CF6', shine: '#DDD6FE', label: { id: 'Krim Taro', en: 'Taro Cream' } }
       ];
 
       // 6 Piped Cream Styles (Richer, Deeper High-Contrast Colors)
@@ -1709,14 +1922,20 @@
         { id: 'lemon', color: '#F5B700', shade: '#C78F00', label: { id: 'Kuning Lemon', en: 'Lemon' } }
       ];
 
-      // 6 Sculpted Toppings
+      // 12 Sculpted Toppings (3x3 paginated grid: Page 1 = 9, Page 2 = 3)
       const TOPPINGS = [
         { id: 'strawberry', color: '#D91636', highlight: '#FF758F', label: { id: 'Stroberi', en: 'Strawberry' } },
         { id: 'blueberry', color: '#3229A8', highlight: '#7D83FF', label: { id: 'Bluberi', en: 'Blueberry' } },
         { id: 'cherry', color: '#D90429', highlight: '#FF8FA3', label: { id: 'Ceri', en: 'Cherry' } },
         { id: 'macaron', color: '#FF5C8A', highlight: '#FFB3C8', label: { id: 'Makaron', en: 'Macaron' } },
         { id: 'chocochip', color: '#3B1C0A', highlight: '#8C4D2B', label: { id: 'Cokelat Chip', en: 'Choco Chips' } },
-        { id: 'sprinkles', color: '#FFBE0B', highlight: '#FFF3B0', label: { id: 'Meses Pelangi', en: 'Sprinkles' } }
+        { id: 'sprinkles', color: '#FFBE0B', highlight: '#FFF3B0', label: { id: 'Meses Pelangi', en: 'Sprinkles' } },
+        { id: 'oreo', color: '#221916', highlight: '#FFF8EB', label: { id: 'Oreo', en: 'Oreo' } },
+        { id: 'donut', color: '#FF6B9D', highlight: '#FFD6E5', label: { id: 'Donat Mini', en: 'Mini Donut' } },
+        { id: 'marshmallow', color: '#FFF5F8', highlight: '#FFFFFF', label: { id: 'Marshmallow', en: 'Marshmallow' } },
+        { id: 'wafer', color: '#D49A5A', highlight: '#F5D5A8', label: { id: 'Stik Wafer', en: 'Wafer Sticks' } },
+        { id: 'starcandy', color: '#FFBE0B', highlight: '#FFF3B0', label: { id: 'Bintang Gula', en: 'Star Candy' } },
+        { id: 'gummy', color: '#FF4D6D', highlight: '#FFB3C1', label: { id: 'Permen Beruang', en: 'Gummy Bear' } }
       ];
 
       function makeFlavorSvg(f) {
@@ -1747,7 +1966,7 @@
         </svg>`;
       }
 
-      // Crisp Custom Inline SVGs for Toppings & Math Counting Icons
+      // Crisp Custom Inline SVGs for Toppings & Themed Math Counting Icons
       const ICON_SVGS = {
         strawberry: '<svg viewBox="0 0 36 36"><path d="M18 33 C11.5 31.5 6 23.5 6.8 15.8 C7.5 10.5 12.2 8.8 18 9.2 C23.8 8.8 28.5 10.5 29.2 15.8 C30 23.5 24.5 31.5 18 33 Z" fill="#D91636" stroke="#8C0B20" stroke-width="1.6"/><ellipse cx="12.5" cy="15.5" rx="2.3" ry="4.4" transform="rotate(-18 12.5 15.5)" fill="#FF6B81" opacity="0.55"/><path d="M18 4.2 L18 9.5" stroke="#146B2E" stroke-width="2.2" stroke-linecap="round"/><path d="M18 9.2 L12.5 6.8 L14.6 10.8 L9.2 11.4 L14.2 13.4 L18 11.2 L21.8 13.4 L26.8 11.4 L21.4 10.8 L23.5 6.8 Z" fill="#1B8A3D" stroke="#115E29" stroke-width="1.2" stroke-linejoin="round"/><ellipse cx="12.5" cy="19" rx="1.1" ry="1.5" fill="#F7D154"/><ellipse cx="18" cy="17.5" rx="1.1" ry="1.5" fill="#F7D154"/><ellipse cx="23.5" cy="19" rx="1.1" ry="1.5" fill="#F7D154"/><ellipse cx="15" cy="24.5" rx="1.1" ry="1.5" fill="#F7D154"/><ellipse cx="21" cy="24.5" rx="1.1" ry="1.5" fill="#F7D154"/><ellipse cx="18" cy="29" rx="1.0" ry="1.4" fill="#F7D154"/></svg>',
         blueberry: '<svg viewBox="0 0 36 36"><path d="M17 11 C19 5 26 4 29 8 C26 12 21 13 17 11 Z" fill="#22A34A" stroke="#12662B" stroke-width="1.3" stroke-linejoin="round"/><circle cx="23.5" cy="17.5" r="7.5" fill="#2D2696" stroke="#191361" stroke-width="1.5"/><ellipse cx="21" cy="14.5" rx="2.4" ry="1.4" transform="rotate(-25 21 14.5)" fill="#7D83FF" opacity="0.75"/><circle cx="12.5" cy="18.5" r="7.5" fill="#3A32B5" stroke="#191361" stroke-width="1.5"/><ellipse cx="10" cy="15.5" rx="2.4" ry="1.4" transform="rotate(-25 10 15.5)" fill="#8F95FF" opacity="0.8"/><circle cx="18.5" cy="24.5" r="8" fill="#261F82" stroke="#150F54" stroke-width="1.5"/><ellipse cx="15.5" cy="21.5" rx="2.6" ry="1.5" transform="rotate(-25 15.5 21.5)" fill="#7D83FF" opacity="0.85"/><polygon points="18.5,24 19.6,25.5 21.4,25.2 20.1,26.8 21,28.4 19.2,27.8 18.5,29.3 17.8,27.8 16,28.4 16.9,26.8 15.6,25.2 17.4,25.5" fill="#120C45"/></svg>',
@@ -1756,7 +1975,100 @@
         chocochip: '<svg viewBox="0 0 36 36"><path d="M12 10 C12 10 5 18 5 23 C5 27 8.5 29 12 29 C15.5 29 19 27 19 23 C19 18 12 10 12 10 Z" fill="#4A220C" stroke="#291105" stroke-width="1.5"/><path d="M24 12 C24 12 17 20 17 25 C17 29 20.5 31 24 31 C27.5 31 31 29 31 25 C31 20 24 12 24 12 Z" fill="#5E2C11" stroke="#291105" stroke-width="1.5"/><ellipse cx="10" cy="22" rx="1.6" ry="3" fill="#8C4D2B" opacity="0.65"/><ellipse cx="22" cy="24" rx="1.6" ry="3" fill="#8C4D2B" opacity="0.65"/></svg>',
         sprinkles: '<svg viewBox="0 0 36 36"><rect x="6" y="9" width="11" height="4.5" rx="2.2" transform="rotate(24 11 11)" fill="#FF3864" stroke="#B0153A" stroke-width="1"/><rect x="19" y="8" width="11" height="4.5" rx="2.2" transform="rotate(-20 24 10)" fill="#FFBE0B" stroke="#B58100" stroke-width="1"/><rect x="7" y="21" width="11" height="4.5" rx="2.2" transform="rotate(-32 12 23)" fill="#00BBF9" stroke="#007CA8" stroke-width="1"/><rect x="19" y="22" width="11" height="4.5" rx="2.2" transform="rotate(18 24 24)" fill="#00E699" stroke="#009462" stroke-width="1"/><rect x="13" y="15" width="10" height="4.5" rx="2.2" transform="rotate(6 18 17)" fill="#9B5DE5" stroke="#6128A8" stroke-width="1"/></svg>',
         star: '<svg viewBox="0 0 36 36"><path d="M18 4 L22 12.8 L31.5 14 L24.5 20.6 L26.3 30 L18 25.4 L9.7 30 L11.5 20.6 L4.5 14 L14 12.8 Z" fill="#FFBE0B" stroke="#B87E00" stroke-width="1.8" stroke-linejoin="round"/></svg>',
-        cupcake: '<svg viewBox="0 0 36 36"><path d="M9 19 L11.5 31 L24.5 31 L27 19 Z" fill="#E09F5A" stroke="#8C521D" stroke-width="1.5" stroke-linejoin="round"/><line x1="14" y1="20" x2="15" y2="30" stroke="#A6652A" stroke-width="1.2"/><line x1="18" y1="20" x2="18" y2="30" stroke="#A6652A" stroke-width="1.2"/><line x1="22" y1="20" x2="21" y2="30" stroke="#A6652A" stroke-width="1.2"/><path d="M7 19 C6 15 10 12 13 13 C14 9 22 9 23 13 C26 12 30 15 29 19 Z" fill="#FF7096" stroke="#B82952" stroke-width="1.5" stroke-linejoin="round"/><circle cx="18" cy="8.5" r="3" fill="#D90429" stroke="#850218" stroke-width="1.2"/></svg>'
+        cupcake: '<svg viewBox="0 0 36 36"><path d="M9 19 L11.5 31 L24.5 31 L27 19 Z" fill="#E09F5A" stroke="#8C521D" stroke-width="1.5" stroke-linejoin="round"/><line x1="14" y1="20" x2="15" y2="30" stroke="#A6652A" stroke-width="1.2"/><line x1="18" y1="20" x2="18" y2="30" stroke="#A6652A" stroke-width="1.2"/><line x1="22" y1="20" x2="21" y2="30" stroke="#A6652A" stroke-width="1.2"/><path d="M7 19 C6 15 10 12 13 13 C14 9 22 9 23 13 C26 12 30 15 29 19 Z" fill="#FF7096" stroke="#B82952" stroke-width="1.5" stroke-linejoin="round"/><circle cx="18" cy="8.5" r="3" fill="#D90429" stroke="#850218" stroke-width="1.2"/></svg>',
+        // New Toppings Icons
+        oreo: '<svg viewBox="0 0 36 36"><ellipse cx="18" cy="24" rx="13" ry="6.5" fill="#1F1714" stroke="#0D0908" stroke-width="1.4"/><rect x="5" y="17" width="26" height="6" rx="2.5" fill="#FFF8EB" stroke="#D1C3AA" stroke-width="1.2"/><ellipse cx="18" cy="16" rx="13" ry="6.5" fill="#2B201C" stroke="#0D0908" stroke-width="1.4"/><ellipse cx="18" cy="16" rx="9" ry="4" fill="none" stroke="#4D3C35" stroke-width="1.1"/><circle cx="15" cy="15.5" r="1" fill="#4D3C35"/><circle cx="18" cy="16" r="1" fill="#4D3C35"/><circle cx="21" cy="15.5" r="1" fill="#4D3C35"/></svg>',
+        donut: '<svg viewBox="0 0 36 36"><circle cx="18" cy="19" r="12.5" fill="#E39D56" stroke="#9A5B22" stroke-width="1.5"/><path d="M6,17 C6,10 12,6 18,6 C24,6 30,10 30,17 C29,21 26,18 24,20 C22,22 20,19 18,21 C16,23 14,19 12,21 C9,22 7,20 6,17 Z" fill="#FF6B9D" stroke="#B82D60" stroke-width="1.2"/><circle cx="18" cy="19" r="4.2" fill="#FDF6EC" stroke="#9A5B22" stroke-width="1.4"/><rect x="11" y="11" width="4" height="1.8" rx="0.9" transform="rotate(20 13 12)" fill="#FFBE0B"/><rect x="21" y="10" width="4" height="1.8" rx="0.9" transform="rotate(-25 23 11)" fill="#00BBF9"/><rect x="17" y="8.5" width="3.8" height="1.7" rx="0.8" fill="#FFFFFF"/></svg>',
+        marshmallow: '<svg viewBox="0 0 36 36"><rect x="6" y="12" width="13" height="18" rx="5.5" transform="rotate(-10 12 21)" fill="#FFD6E0" stroke="#D998AA" stroke-width="1.5"/><ellipse cx="11" cy="13.5" rx="4.2" ry="1.8" transform="rotate(-10 11 13.5)" fill="#FFFFFF" opacity="0.8"/><rect x="17" y="10" width="13" height="19" rx="5.5" transform="rotate(10 23 19)" fill="#FFF8F2" stroke="#D5C4B6" stroke-width="1.5"/><ellipse cx="24" cy="11.8" rx="4.2" ry="1.8" transform="rotate(10 24 11.8)" fill="#FFFFFF"/></svg>',
+        wafer: '<svg viewBox="0 0 36 36"><g transform="rotate(-22 14 20)"><rect x="11" y="5" width="5.5" height="27" rx="2.7" fill="#E3AA6B" stroke="#9B6730" stroke-width="1.2"/><rect x="11" y="5" width="5.5" height="15" rx="2.7" fill="#4A230F" stroke="#2B1206" stroke-width="1.2"/></g><g transform="rotate(20 22 20)"><rect x="19.5" y="5" width="5.5" height="27" rx="2.7" fill="#E3AA6B" stroke="#9B6730" stroke-width="1.2"/><rect x="19.5" y="5" width="5.5" height="15" rx="2.7" fill="#FF5C8A" stroke="#B32B54" stroke-width="1.2"/></g></svg>',
+        starcandy: '<svg viewBox="0 0 36 36"><path d="M13 6 L15.8 11.6 L22 12.5 L17.5 16.8 L18.6 23 L13 20 L7.4 23 L8.5 16.8 L4 12.5 L10.2 11.6 Z" fill="#FFBE0B" stroke="#B87E00" stroke-width="1.4" stroke-linejoin="round"/><path d="M25 14 L27 18 L31.5 18.6 L28.2 21.8 L29 26.2 L25 24 L21 26.2 L21.8 21.8 L18.5 18.6 L23 18 Z" fill="#FF70A6" stroke="#B32B5C" stroke-width="1.3" stroke-linejoin="round"/></svg>',
+        gummy: '<svg viewBox="0 0 36 36"><circle cx="11.5" cy="9" r="3.5" fill="#FF4D6D" stroke="#A61D3B" stroke-width="1.3"/><circle cx="24.5" cy="9" r="3.5" fill="#FF4D6D" stroke="#A61D3B" stroke-width="1.3"/><ellipse cx="18" cy="24" rx="8.5" ry="8.5" fill="#FF4D6D" stroke="#A61D3B" stroke-width="1.4"/><circle cx="18" cy="14" r="7.2" fill="#FF5C7A" stroke="#A61D3B" stroke-width="1.4"/><ellipse cx="18" cy="15.5" rx="3" ry="2.2" fill="#FFB3C1"/><circle cx="15.5" cy="12.5" r="1.1" fill="#4D0A18"/><circle cx="20.5" cy="12.5" r="1.1" fill="#4D0A18"/><circle cx="18" cy="15" r="1" fill="#4D0A18"/><ellipse cx="11.5" cy="29" rx="3.2" ry="2.6" fill="#FF4D6D" stroke="#A61D3B" stroke-width="1.2"/><ellipse cx="24.5" cy="29" rx="3.2" ry="2.6" fill="#FF4D6D" stroke="#A61D3B" stroke-width="1.2"/><ellipse cx="14.5" cy="11" rx="1.6" ry="2.6" transform="rotate(20 14.5 11)" fill="#FFB3C1" opacity="0.65"/></svg>',
+        // Themed Math Quiz Icons (Brown/Choco, Green/Matcha, Pink, Purple, Yellow, Red, Orange, Cream, Sky, Colorful)
+        choco_bar: '<svg viewBox="0 0 36 36"><rect x="7" y="4" width="22" height="28" rx="3" fill="#4A230F" stroke="#281105" stroke-width="1.5"/><rect x="10" y="7" width="5" height="6" rx="1" fill="#6E381B"/><rect x="16" y="7" width="4" height="6" rx="1" fill="#6E381B"/><rect x="21" y="7" width="5" height="6" rx="1" fill="#6E381B"/><rect x="10" y="14" width="5" height="4" rx="1" fill="#6E381B"/><rect x="16" y="14" width="4" height="4" rx="1" fill="#6E381B"/><rect x="21" y="14" width="5" height="4" rx="1" fill="#6E381B"/><path d="M6 19 L30 16 L30 32 L6 32 Z" fill="#D62828" stroke="#8C1414" stroke-width="1.4" stroke-linejoin="round"/><rect x="6" y="18.5" width="24" height="2.4" fill="#FFD166"/></svg>',
+        choco_cookie: '<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="13" fill="#C98A4B" stroke="#7A4C1F" stroke-width="1.6"/><circle cx="13" cy="14" r="2.2" fill="#3B1C0A"/><circle cx="22" cy="13" r="1.9" fill="#3B1C0A"/><circle cx="18" cy="20" r="2.3" fill="#3B1C0A"/><circle cx="12.5" cy="23.5" r="1.7" fill="#3B1C0A"/><circle cx="23.5" cy="22.5" r="2" fill="#3B1C0A"/></svg>',
+        matcha_cup: '<svg viewBox="0 0 36 36"><path d="M13 8 C12 5 14 4 13 2" fill="none" stroke="#B59E84" stroke-width="1.6" stroke-linecap="round"/><path d="M19 8 C18 5 20 4 19 2" fill="none" stroke="#B59E84" stroke-width="1.6" stroke-linecap="round"/><path d="M26 14 L29 14 C32 14 32 22 29 22 L26 22" fill="none" stroke="#C9B79C" stroke-width="2.4" stroke-linecap="round"/><path d="M7 12 L27 12 L25 26 C24.5 29 21.5 31 17 31 C12.5 31 9.5 29 9 26 Z" fill="#FFFDF9" stroke="#B5A089" stroke-width="1.5" stroke-linejoin="round"/><ellipse cx="17" cy="12.5" rx="9.5" ry="3.2" fill="#2CA34B" stroke="#186E2F" stroke-width="1.2"/><ellipse cx="14.5" cy="12" rx="3" ry="1" fill="#7AE59A" opacity="0.7"/></svg>',
+        green_leaf: '<svg viewBox="0 0 36 36"><path d="M8 29 C7 14 16 6 29 6 C29 20 22 29 8 29 Z" fill="#28A64D" stroke="#13662B" stroke-width="1.6" stroke-linejoin="round"/><path d="M7 30 C13 23 19 16 26 9" fill="none" stroke="#13662B" stroke-width="1.6" stroke-linecap="round"/><path d="M14 22 L12 15 M18 18 L24 19" fill="none" stroke="#7AE59A" stroke-width="1.4" stroke-linecap="round"/></svg>',
+        green_apple: '<svg viewBox="0 0 36 36"><path d="M18 11 C18 7 21 5 23 5" fill="none" stroke="#6E4420" stroke-width="2.1" stroke-linecap="round"/><path d="M18 10 C15 5 10 5 9 9 C12 12 16 11 18 10 Z" fill="#1B8A3D" stroke="#0F5424" stroke-width="1.2"/><path d="M18 11 C13 9 7 12 7 20 C7 27 12 32 16 31 C17.2 30.8 18.8 30.8 20 31 C24 32 29 27 29 20 C29 12 23 9 18 11 Z" fill="#52C41A" stroke="#237804" stroke-width="1.5"/><ellipse cx="12.5" cy="18" rx="2.2" ry="4.5" transform="rotate(-18 12.5 18)" fill="#B7EB8F" opacity="0.65"/></svg>',
+        pink_icecream: '<svg viewBox="0 0 36 36"><polygon points="11,18 25,18 18,33" fill="#E39D56" stroke="#9A5B22" stroke-width="1.5" stroke-linejoin="round"/><circle cx="18" cy="14" r="7.5" fill="#FF7096" stroke="#B82952" stroke-width="1.5"/><path d="M11,16 C11,19 14,18 15,20 C16,22 19,19 21,20 C23,21 25,19 25,16" fill="#FF7096"/><circle cx="18" cy="6.2" r="2.6" fill="#D90429" stroke="#850218" stroke-width="1.1"/></svg>',
+        purple_grapes: '<svg viewBox="0 0 36 36"><path d="M18 9 C18 6 20 4 22 4" fill="none" stroke="#5E3A1C" stroke-width="2" stroke-linecap="round"/><path d="M18 8 C14 5 10 6 10 9 C13 11 16 10 18 8 Z" fill="#28A64D" stroke="#13662B" stroke-width="1.1"/><circle cx="13" cy="15" r="4.5" fill="#7E35D1" stroke="#461680" stroke-width="1.3"/><circle cx="23" cy="15" r="4.5" fill="#6F28BF" stroke="#461680" stroke-width="1.3"/><circle cx="18" cy="15.5" r="4.5" fill="#8E44EC" stroke="#461680" stroke-width="1.3"/><circle cx="14.5" cy="22" r="4.5" fill="#6F28BF" stroke="#461680" stroke-width="1.3"/><circle cx="21.5" cy="22" r="4.5" fill="#7E35D1" stroke="#461680" stroke-width="1.3"/><circle cx="18" cy="27.5" r="4.5" fill="#5D1BA8" stroke="#360C69" stroke-width="1.3"/></svg>',
+        purple_lollipop: '<svg viewBox="0 0 36 36"><line x1="18" y1="22" x2="18" y2="33" stroke="#C9B7A2" stroke-width="3" stroke-linecap="round"/><circle cx="18" cy="14" r="9.5" fill="#9B5DE5" stroke="#562696" stroke-width="1.6"/><path d="M18 14 m-6 0 a6 6 0 1 0 12 0 a4.2 4.2 0 1 0 -8.4 0 a2.4 2.4 0 1 0 4.8 0" fill="none" stroke="#E7D8FF" stroke-width="2" stroke-linecap="round"/></svg>',
+        lemon_fruit: '<svg viewBox="0 0 36 36"><path d="M25 9 C27 5 31 6 31 10 C28 11 26 11 25 9 Z" fill="#28A64D" stroke="#13662B" stroke-width="1.2"/><ellipse cx="18" cy="19" rx="12" ry="9" transform="rotate(-25 18 19)" fill="#FFD60A" stroke="#B59300" stroke-width="1.6"/><ellipse cx="14.5" cy="16" rx="4" ry="1.8" transform="rotate(-25 14.5 16)" fill="#FFF59D" opacity="0.8"/></svg>',
+        banana: '<svg viewBox="0 0 36 36"><path d="M10 26 C18 29 27 21 27 9 C27 7 25 7 24 8 C23 18 17 24 9 23 C7 23 7 25 10 26 Z" fill="#FFE033" stroke="#B89300" stroke-width="1.5" stroke-linejoin="round"/><path d="M25.5 7 L26.5 4.5" stroke="#6E4420" stroke-width="2" stroke-linecap="round"/></svg>',
+        red_apple: '<svg viewBox="0 0 36 36"><path d="M18 11 C18 7 21 5 23 5" fill="none" stroke="#6E4420" stroke-width="2.1" stroke-linecap="round"/><path d="M18 10 C15 5 10 5 9 9 C12 12 16 11 18 10 Z" fill="#1B8A3D" stroke="#0F5424" stroke-width="1.2"/><path d="M18 11 C13 9 7 12 7 20 C7 27 12 32 16 31 C17.2 30.8 18.8 30.8 20 31 C24 32 29 27 29 20 C29 12 23 9 18 11 Z" fill="#D90429" stroke="#850218" stroke-width="1.5"/><ellipse cx="12.5" cy="18" rx="2.2" ry="4.5" transform="rotate(-18 12.5 18)" fill="#FF8FA3" opacity="0.6"/></svg>',
+        red_heart: '<svg viewBox="0 0 36 36"><path d="M18 31 C8 24 5 18 6 12.5 C7 8 11 6.5 14.5 7.5 C16.5 8 17.5 9.5 18 11 C18.5 9.5 19.5 8 21.5 7.5 C25 6.5 29 8 30 12.5 C31 18 28 24 18 31 Z" fill="#C9184A" stroke="#7A0B2B" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="12" cy="13" rx="2.2" ry="3.2" transform="rotate(-30 12 13)" fill="#FF8FA3" opacity="0.6"/></svg>',
+        caramel_candy: '<svg viewBox="0 0 36 36"><polygon points="4,13 11,18 4,23" fill="#FFB703" stroke="#9C5700" stroke-width="1.3" stroke-linejoin="round"/><polygon points="32,13 25,18 32,23" fill="#FFB703" stroke="#9C5700" stroke-width="1.3" stroke-linejoin="round"/><rect x="10" y="11" width="16" height="14" rx="4.5" fill="#D97706" stroke="#8A4300" stroke-width="1.5"/><ellipse cx="15" cy="15" rx="3" ry="1.4" fill="#FFD199" opacity="0.7"/></svg>',
+        orange_fruit: '<svg viewBox="0 0 36 36"><path d="M18 8 C19 4 24 4 25 8 C22 10 19 9 18 8 Z" fill="#1B8A3D" stroke="#0F5424" stroke-width="1.2"/><circle cx="18" cy="20" r="11" fill="#F77F00" stroke="#A64B00" stroke-width="1.6"/><ellipse cx="13.5" cy="15.5" rx="2.8" ry="1.8" transform="rotate(-30 13.5 15.5)" fill="#FFD199" opacity="0.75"/></svg>',
+        mango_fruit: '<svg viewBox="0 0 36 36"><path d="M22 9 C24 5 29 5 29 9 C26 11 24 10 22 9 Z" fill="#1B8A3D" stroke="#0F5424" stroke-width="1.2"/><path d="M21 8 C28 10 30 18 25 25 C20 31 11 32 8 27 C6 22 10 16 14 12 C16 9 19 7.5 21 8 Z" fill="#FF9F1C" stroke="#B55A00" stroke-width="1.5"/><ellipse cx="15" cy="17" rx="3.2" ry="1.8" transform="rotate(-40 15 17)" fill="#FFE6A7" opacity="0.75"/></svg>',
+        milk_glass: '<svg viewBox="0 0 36 36"><path d="M10 8 L26 8 L24 30 C23.8 31.2 22.8 32 21.5 32 L14.5 32 C13.2 32 12.2 31.2 12 30 Z" fill="#FFFFFF" stroke="#B0A89B" stroke-width="1.6" stroke-linejoin="round"/><path d="M11.3 15 L24.7 15 L23.5 29.5 C23.3 30.2 22.7 30.5 21.8 30.5 L14.2 30.5 C13.3 30.5 12.7 30.2 12.5 29.5 Z" fill="#F2F7FC"/><ellipse cx="18" cy="15" rx="6.7" ry="1.8" fill="#E3EDF7"/></svg>',
+        fluffy_cloud: '<svg viewBox="0 0 36 36"><path d="M10 27 C5.5 27 4 21 8.5 18.5 C8 12.5 13.5 9.5 18 12 C21.5 8 28.5 10.5 28.5 16.5 C32.5 17.5 33 25 27 27 Z" fill="#FFFDF8" stroke="#C5B6A2" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+        sky_cloud: '<svg viewBox="0 0 36 36"><path d="M10 27 C5.5 27 4 21 8.5 18.5 C8 12.5 13.5 9.5 18 12 C21.5 8 28.5 10.5 28.5 16.5 C32.5 17.5 33 25 27 27 Z" fill="#90E0EF" stroke="#0077B6" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="15" cy="17" rx="4" ry="1.8" fill="#FFFFFF" opacity="0.65"/></svg>',
+        blue_balloon: '<svg viewBox="0 0 36 36"><path d="M18 24 C17 27 19 29 18 33" fill="none" stroke="#6E5A47" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="18" cy="14" rx="9" ry="10.5" fill="#1982C4" stroke="#0D517D" stroke-width="1.5"/><polygon points="16,24.5 20,24.5 18,22.2" fill="#0D517D"/><ellipse cx="14.5" cy="10.5" rx="2.2" ry="4" transform="rotate(20 14.5 10.5)" fill="#ADE8F4" opacity="0.75"/></svg>',
+        blue_candy: '<svg viewBox="0 0 36 36"><polygon points="4,13 11,18 4,23" fill="#48CAE4" stroke="#0077B6" stroke-width="1.3" stroke-linejoin="round"/><polygon points="32,13 25,18 32,23" fill="#48CAE4" stroke="#0077B6" stroke-width="1.3" stroke-linejoin="round"/><rect x="10" y="11" width="16" height="14" rx="5" fill="#0096C7" stroke="#023E8A" stroke-width="1.5"/><ellipse cx="15" cy="15" rx="3" ry="1.4" fill="#CAF0F8" opacity="0.8"/></svg>',
+        rainbow: '<svg viewBox="0 0 36 36"><path d="M4 26 A14 14 0 0 1 32 26" fill="none" stroke="#FF595E" stroke-width="3.6" stroke-linecap="round"/><path d="M7.5 26 A10.5 10.5 0 0 1 28.5 26" fill="none" stroke="#FFCA3A" stroke-width="3.4" stroke-linecap="round"/><path d="M11 26 A7 7 0 0 1 25 26" fill="none" stroke="#8AC926" stroke-width="3.2" stroke-linecap="round"/><path d="M14.5 26 A3.5 3.5 0 0 1 21.5 26" fill="none" stroke="#1982C4" stroke-width="3" stroke-linecap="round"/><circle cx="7" cy="27" r="3.2" fill="#FFFDF9" stroke="#C5B6A2" stroke-width="1"/><circle cx="29" cy="27" r="3.2" fill="#FFFDF9" stroke="#C5B6A2" stroke-width="1"/></svg>',
+        colorful_candy: '<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="11.5" fill="#FFF8EB" stroke="#B85D3B" stroke-width="1.5"/><path d="M18 18 L18 7 A11 11 0 0 1 27.5 12.5 Z" fill="#FF595E"/><path d="M18 18 L27.5 23.5 A11 11 0 0 1 18 29 Z" fill="#FFCA3A"/><path d="M18 18 L8.5 23.5 A11 11 0 0 1 8.5 12.5 Z" fill="#00BBF9"/><path d="M18 18 L27.5 12.5 A11 11 0 0 1 27.5 23.5 Z" fill="#8AC926"/><path d="M18 18 L18 29 A11 11 0 0 1 8.5 23.5 Z" fill="#9B5DE5"/><circle cx="18" cy="18" r="3.2" fill="#FFFDF9"/></svg>'
+      };
+
+      const QUIZ_ITEMS = {
+        strawberry: { nameID: 'stroberi', nameEN: 'strawberries', dotLabelID: 'stroberi', dotLabelEN: 'strawberry' },
+        blueberry: { nameID: 'bluberi', nameEN: 'blueberries', dotLabelID: 'bluberi', dotLabelEN: 'blueberry' },
+        cherry: { nameID: 'ceri', nameEN: 'cherries', dotLabelID: 'ceri', dotLabelEN: 'cherry' },
+        macaron: { nameID: 'makaron', nameEN: 'macarons', dotLabelID: 'makaron', dotLabelEN: 'macaron' },
+        chocochip: { nameID: 'cokelat chip', nameEN: 'choco chips', dotLabelID: 'cokelat chip', dotLabelEN: 'choco chip' },
+        sprinkles: { nameID: 'meses pelangi', nameEN: 'sprinkles', dotLabelID: 'meses', dotLabelEN: 'sprinkle' },
+        star: { nameID: 'bintang', nameEN: 'stars', dotLabelID: 'bintang', dotLabelEN: 'star' },
+        cupcake: { nameID: 'cupcake', nameEN: 'cupcakes', dotLabelID: 'cupcake', dotLabelEN: 'cupcake' },
+        oreo: { nameID: 'biskuit oreo', nameEN: 'oreo cookies', dotLabelID: 'oreo', dotLabelEN: 'oreo' },
+        donut: { nameID: 'donat mini', nameEN: 'mini donuts', dotLabelID: 'donat', dotLabelEN: 'donut' },
+        marshmallow: { nameID: 'marshmallow', nameEN: 'marshmallows', dotLabelID: 'marshmallow', dotLabelEN: 'marshmallow' },
+        wafer: { nameID: 'stik wafer', nameEN: 'wafer sticks', dotLabelID: 'stik wafer', dotLabelEN: 'wafer stick' },
+        starcandy: { nameID: 'bintang gula', nameEN: 'star candies', dotLabelID: 'bintang gula', dotLabelEN: 'star candy' },
+        gummy: { nameID: 'permen beruang', nameEN: 'gummy bears', dotLabelID: 'permen beruang', dotLabelEN: 'gummy bear' },
+        choco_bar: { nameID: 'cokelat batang', nameEN: 'chocolate bars', dotLabelID: 'cokelat', dotLabelEN: 'chocolate' },
+        choco_cookie: { nameID: 'kue cokelat', nameEN: 'cookies', dotLabelID: 'kue cokelat', dotLabelEN: 'cookie' },
+        matcha_cup: { nameID: 'teh matcha', nameEN: 'matcha tea cups', dotLabelID: 'teh matcha', dotLabelEN: 'matcha cup' },
+        green_leaf: { nameID: 'daun hijau', nameEN: 'green leaves', dotLabelID: 'daun hijau', dotLabelEN: 'green leaf' },
+        green_apple: { nameID: 'apel hijau', nameEN: 'green apples', dotLabelID: 'apel hijau', dotLabelEN: 'green apple' },
+        pink_icecream: { nameID: 'es krim stroberi', nameEN: 'pink ice creams', dotLabelID: 'es krim', dotLabelEN: 'ice cream' },
+        purple_grapes: { nameID: 'anggur ungu', nameEN: 'purple grapes', dotLabelID: 'anggur ungu', dotLabelEN: 'grape' },
+        purple_lollipop: { nameID: 'lolipop ungu', nameEN: 'purple lollipops', dotLabelID: 'lolipop', dotLabelEN: 'lollipop' },
+        lemon_fruit: { nameID: 'lemon', nameEN: 'lemons', dotLabelID: 'lemon', dotLabelEN: 'lemon' },
+        banana: { nameID: 'pisang', nameEN: 'bananas', dotLabelID: 'pisang', dotLabelEN: 'banana' },
+        red_apple: { nameID: 'apel merah', nameEN: 'red apples', dotLabelID: 'apel merah', dotLabelEN: 'red apple' },
+        red_heart: { nameID: 'hati merah', nameEN: 'red hearts', dotLabelID: 'hati merah', dotLabelEN: 'red heart' },
+        caramel_candy: { nameID: 'permen karamel', nameEN: 'caramel candies', dotLabelID: 'karamel', dotLabelEN: 'caramel' },
+        orange_fruit: { nameID: 'jeruk', nameEN: 'oranges', dotLabelID: 'jeruk', dotLabelEN: 'orange' },
+        mango_fruit: { nameID: 'mangga', nameEN: 'mangoes', dotLabelID: 'mangga', dotLabelEN: 'mango' },
+        milk_glass: { nameID: 'gelas susu', nameEN: 'milk glasses', dotLabelID: 'susu', dotLabelEN: 'milk' },
+        fluffy_cloud: { nameID: 'awan lembut', nameEN: 'fluffy clouds', dotLabelID: 'awan', dotLabelEN: 'cloud' },
+        sky_cloud: { nameID: 'awan biru', nameEN: 'sky clouds', dotLabelID: 'awan biru', dotLabelEN: 'sky cloud' },
+        blue_balloon: { nameID: 'balon biru', nameEN: 'blue balloons', dotLabelID: 'balon biru', dotLabelEN: 'balloon' },
+        blue_candy: { nameID: 'permen biru', nameEN: 'blue candies', dotLabelID: 'permen biru', dotLabelEN: 'blue candy' },
+        rainbow: { nameID: 'pelangi', nameEN: 'rainbows', dotLabelID: 'pelangi', dotLabelEN: 'rainbow' },
+        colorful_candy: { nameID: 'permen warna-warni', nameEN: 'rainbow candies', dotLabelID: 'permen', dotLabelEN: 'candy' }
+      };
+
+      // Each color/theme maps to 3 related quiz objects
+      const THEME_POOLS = {
+        choco: ['choco_bar', 'chocochip', 'choco_cookie'],
+        matcha: ['matcha_cup', 'green_leaf', 'green_apple'],
+        strawberry: ['strawberry', 'pink_icecream', 'cupcake'],
+        berry: ['purple_grapes', 'blueberry', 'purple_lollipop'],
+        lemon: ['lemon_fruit', 'star', 'banana'],
+        redvelvet: ['cherry', 'red_apple', 'red_heart'],
+        caramel: ['caramel_candy', 'orange_fruit', 'choco_cookie'],
+        milk: ['milk_glass', 'fluffy_cloud', 'marshmallow'],
+        sky: ['sky_cloud', 'blue_balloon', 'blue_candy'],
+        blueberry: ['blueberry', 'purple_grapes', 'blue_candy'],
+        mango: ['mango_fruit', 'orange_fruit', 'caramel_candy'],
+        taro: ['purple_grapes', 'purple_lollipop', 'blueberry'],
+        rainbow: ['sprinkles', 'rainbow', 'colorful_candy'],
+        oreo: ['oreo', 'milk_glass', 'choco_cookie'],
+        donut: ['donut', 'cupcake', 'colorful_candy'],
+        marshmallow: ['marshmallow', 'fluffy_cloud', 'milk_glass'],
+        wafer: ['wafer', 'choco_bar', 'pink_icecream'],
+        starcandy: ['starcandy', 'star', 'rainbow'],
+        gummy: ['gummy', 'colorful_candy', 'rainbow'],
+        macaron: ['macaron', 'cupcake', 'pink_icecream']
       };
 
       // ==================== HELPERS & PREFERENCE PERSISTENCE ====================
@@ -1927,7 +2239,9 @@
         spellTiles: [],
         nameDecor: [],
         spellShowHint: false,
-        candleCount: null
+        candleCount: null,
+        optionPage: 0,
+        lastThemeIconId: ''
       };
       let quizOverlayTimer = null;
       let lastPlacedLetterAngle = 0;
@@ -2145,6 +2459,40 @@
         return s;
       }
 
+      function angDist(a, b) {
+        return Math.atan2(Math.sin(a - b), Math.cos(a - b));
+      }
+
+      function buildRoundedPointsShape(pts, cornerRatio = 0.20) {
+        const s = new THREE.Shape();
+        for (let i = 0; i < pts.length; i++) {
+          const prev = pts[(i + pts.length - 1) % pts.length];
+          const curr = pts[i];
+          const next = pts[(i + 1) % pts.length];
+          const p1 = new THREE.Vector2().lerpVectors(curr, prev, cornerRatio);
+          const p2 = new THREE.Vector2().lerpVectors(curr, next, cornerRatio);
+          if (i === 0) s.moveTo(p1.x, p1.y);
+          else s.lineTo(p1.x, p1.y);
+          s.quadraticCurveTo(curr.x, curr.y, p2.x, p2.y);
+        }
+        s.closePath();
+        return s;
+      }
+
+      function buildPolarShape(segs, radiusFn, offsetX = 0, offsetY = 0) {
+        const s = new THREE.Shape();
+        for (let i = 0; i < segs; i++) {
+          const a = (i / segs) * Math.PI * 2;
+          const r = radiusFn(a);
+          const x = Math.cos(a) * r + offsetX;
+          const y = Math.sin(a) * r + offsetY;
+          if (i === 0) s.moveTo(x, y);
+          else s.lineTo(x, y);
+        }
+        s.closePath();
+        return s;
+      }
+
       function buildShape2D(shapeId, R) {
         const s = new THREE.Shape();
         if (shapeId === 'round') {
@@ -2174,17 +2522,7 @@
             const a = (i * Math.PI) / spikes - Math.PI / 2;
             pts.push(new THREE.Vector2(Math.cos(a) * rad, Math.sin(a) * rad));
           }
-          for (let i = 0; i < pts.length; i++) {
-            const prev = pts[(i + pts.length - 1) % pts.length];
-            const curr = pts[i];
-            const next = pts[(i + 1) % pts.length];
-            const p1 = new THREE.Vector2().lerpVectors(curr, prev, 0.22);
-            const p2 = new THREE.Vector2().lerpVectors(curr, next, 0.22);
-            if (i === 0) s.moveTo(p1.x, p1.y);
-            else s.lineTo(p1.x, p1.y);
-            s.quadraticCurveTo(curr.x, curr.y, p2.x, p2.y);
-          }
-          s.closePath();
+          return buildRoundedPointsShape(pts, 0.22);
         } else if (shapeId === 'heart') {
           const segs = 64;
           for (let i = 0; i < segs; i++) {
@@ -2195,6 +2533,56 @@
             else s.lineTo(x, y);
           }
           s.closePath();
+        } else if (shapeId === 'flower') {
+          return buildPolarShape(96, (a) => R * (0.86 + 0.22 * Math.cos(6 * a)));
+        } else if (shapeId === 'cloud') {
+          return buildPolarShape(96, (a) => R * (0.88 + 0.14 * Math.cos(8 * a) + 0.05 * Math.cos(2 * a)));
+        } else if (shapeId === 'diamond') {
+          return buildRoundedPointsShape([
+            new THREE.Vector2(0, 1.12 * R),
+            new THREE.Vector2(0.88 * R, 0),
+            new THREE.Vector2(0, -1.12 * R),
+            new THREE.Vector2(-0.88 * R, 0)
+          ], 0.20);
+        } else if (shapeId === 'clover') {
+          return buildPolarShape(80, (a) => R * (0.82 + 0.24 * Math.cos(4 * a - Math.PI)));
+        } else if (shapeId === 'triangle') {
+          return buildRoundedPolygonShape(3, R * 1.14, 0.22, Math.PI / 2);
+        } else if (shapeId === 'oval') {
+          const segs = 64;
+          for (let i = 0; i < segs; i++) {
+            const a = (i / segs) * Math.PI * 2;
+            const x = Math.cos(a) * R * 1.14;
+            const y = Math.sin(a) * R * 0.80;
+            if (i === 0) s.moveTo(x, y);
+            else s.lineTo(x, y);
+          }
+          s.closePath();
+        } else if (shapeId === 'crescent') {
+          return buildPolarShape(
+            80,
+            (a) => R * (1.02 - 0.42 * Math.exp(-Math.pow(angDist(a, 0) / 0.56, 2))),
+            -0.04 * R,
+            0
+          );
+        } else if (shapeId === 'crown') {
+          return buildRoundedPointsShape([
+            new THREE.Vector2(-0.82 * R, -0.78 * R),
+            new THREE.Vector2(0.82 * R, -0.78 * R),
+            new THREE.Vector2(1.02 * R, 0.56 * R),
+            new THREE.Vector2(0.46 * R, 0.18 * R),
+            new THREE.Vector2(0, 1.02 * R),
+            new THREE.Vector2(-0.46 * R, 0.18 * R),
+            new THREE.Vector2(-1.02 * R, 0.56 * R)
+          ], 0.20);
+        } else if (shapeId === 'bear') {
+          const e1 = Math.PI / 2 - 0.72;
+          const e2 = Math.PI / 2 + 0.72;
+          return buildPolarShape(96, (a) => R * (
+            0.84
+            + 0.30 * Math.exp(-Math.pow(angDist(a, e1) / 0.28, 2))
+            + 0.30 * Math.exp(-Math.pow(angDist(a, e2) / 0.28, 2))
+          ));
         }
         return s;
       }
@@ -2323,6 +2711,136 @@
             sp.position.set((seededRand(ks + 1.3) - 0.5) * 0.13, 0.04, (seededRand(ks + 2.9) - 0.5) * 0.13);
             g.add(sp);
           }
+        } else if (toppingId === 'oreo') {
+          const oreoWrap = new THREE.Group();
+          const cocoaMat = new THREE.MeshStandardMaterial({ color: '#241A16', roughness: 0.72, metalness: 0.02 });
+          const creamMat = new THREE.MeshStandardMaterial({ color: '#FFF8EB', roughness: 0.38 });
+          const bot = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.038, 18), cocoaMat);
+          bot.position.y = -0.044;
+          const mid = new THREE.Mesh(new THREE.CylinderGeometry(0.136, 0.136, 0.048, 18), creamMat);
+          const top = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.038, 18), cocoaMat);
+          top.position.y = 0.044;
+          const rim = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.011, 6, 16), new THREE.MeshStandardMaterial({ color: '#3E2F29', roughness: 0.68 }));
+          rim.rotation.x = Math.PI / 2;
+          rim.position.y = 0.064;
+          bot.castShadow = top.castShadow = true;
+          oreoWrap.add(bot, mid, top, rim);
+          oreoWrap.rotation.x = 0.65;
+          oreoWrap.rotation.z = (seededRand(seed * 4.3) - 0.5) * 0.35;
+          oreoWrap.position.y = 0.12;
+          g.add(oreoWrap);
+        } else if (toppingId === 'donut') {
+          const glazes = ['#FF6B9D', '#70C11C', '#48CAE4', '#6E381B'];
+          const glazeCol = glazes[Math.floor(seededRand(seed * 3.7) * glazes.length) % glazes.length];
+          const dough = new THREE.Mesh(
+            new THREE.TorusGeometry(0.105, 0.052, 10, 18),
+            new THREE.MeshStandardMaterial({ color: '#E09F5A', roughness: 0.62 })
+          );
+          dough.rotation.x = Math.PI / 2;
+          dough.position.y = 0.052;
+          dough.castShadow = true;
+          const icing = new THREE.Mesh(
+            new THREE.TorusGeometry(0.105, 0.044, 10, 18),
+            new THREE.MeshStandardMaterial({ color: glazeCol, roughness: 0.22, metalness: 0.06 })
+          );
+          icing.rotation.x = Math.PI / 2;
+          icing.position.y = 0.072;
+          g.add(dough, icing);
+          const spCols = ['#FFBE0B', '#00BBF9', '#FFFFFF', '#FF3864'];
+          for (let k = 0; k < 4; k++) {
+            const a = (k / 4) * Math.PI * 2 + seededRand(seed + k) * 0.6;
+            const sp = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.011, 0.011, 0.042, 6),
+              new THREE.MeshStandardMaterial({ color: spCols[(seed + k) % spCols.length], roughness: 0.3 })
+            );
+            sp.rotation.z = Math.PI / 2;
+            sp.rotation.y = a + 0.5;
+            sp.position.set(Math.cos(a) * 0.105, 0.114, Math.sin(a) * 0.105);
+            g.add(sp);
+          }
+        } else if (toppingId === 'marshmallow') {
+          const mCols = ['#FFF8F4', '#FFD6E0'];
+          for (let k = 0; k < 2; k++) {
+            const mWrap = new THREE.Group();
+            const mat = new THREE.MeshStandardMaterial({ color: mCols[(seed + k) % mCols.length], roughness: 0.68 });
+            const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.11, 14), mat);
+            const capT = new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 8), mat);
+            capT.scale.set(1, 0.35, 1);
+            capT.position.y = 0.055;
+            const capB = new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 8), mat);
+            capB.scale.set(1, 0.35, 1);
+            capB.position.y = -0.055;
+            cyl.castShadow = true;
+            mWrap.add(cyl, capT, capB);
+            mWrap.position.set(k === 0 ? -0.055 : 0.058, 0.078, k === 0 ? 0.018 : -0.018);
+            mWrap.rotation.z = k === 0 ? 0.22 : -0.24;
+            mWrap.rotation.x = (seededRand(seed * 5 + k) - 0.5) * 0.28;
+            g.add(mWrap);
+          }
+        } else if (toppingId === 'wafer') {
+          const dipCols = ['#4A230F', '#FF5C8A'];
+          const biscuitMat = new THREE.MeshStandardMaterial({ color: '#E3AA6B', roughness: 0.58 });
+          for (let k = 0; k < 2; k++) {
+            const stick = new THREE.Group();
+            const lower = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.16, 10), biscuitMat);
+            lower.position.y = 0.08;
+            const upper = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.029, 0.028, 0.18, 10),
+              new THREE.MeshStandardMaterial({ color: dipCols[(seed + k) % 2], roughness: 0.28 })
+            );
+            upper.position.y = 0.23;
+            lower.castShadow = upper.castShadow = true;
+            stick.add(lower, upper);
+            stick.position.set(k === 0 ? -0.03 : 0.03, 0, k === 0 ? 0.01 : -0.01);
+            stick.rotation.z = k === 0 ? 0.26 : -0.22;
+            stick.rotation.x = k === 0 ? 0.12 : -0.10;
+            g.add(stick);
+          }
+        } else if (toppingId === 'starcandy') {
+          const sCols = ['#FFBE0B', '#FF70A6', '#72EFDD', '#C77DFF'];
+          const sCol = sCols[Math.floor(seededRand(seed * 6.1) * sCols.length) % sCols.length];
+          const sShape = new THREE.Shape();
+          for (let i = 0; i < 10; i++) {
+            const r = i % 2 === 0 ? 0.118 : 0.056;
+            const a = (i * Math.PI) / 5 + Math.PI / 2;
+            const px = Math.cos(a) * r;
+            const py = Math.sin(a) * r;
+            if (i === 0) sShape.moveTo(px, py);
+            else sShape.lineTo(px, py);
+          }
+          sShape.closePath();
+          const sGeo = new THREE.ExtrudeGeometry(sShape, { depth: 0.042, bevelEnabled: true, bevelSegments: 2, bevelSize: 0.012, bevelThickness: 0.012 });
+          sGeo.center();
+          const sMesh = new THREE.Mesh(sGeo, new THREE.MeshStandardMaterial({ color: sCol, roughness: 0.22, metalness: 0.08 }));
+          sMesh.position.y = 0.115;
+          sMesh.rotation.x = -0.35;
+          sMesh.rotation.y = (seededRand(seed * 3.3) - 0.5) * 0.6;
+          sMesh.castShadow = true;
+          g.add(sMesh);
+        } else if (toppingId === 'gummy') {
+          const gCols = ['#FF4D6D', '#FF9F1C', '#2EC4B6', '#8338EC'];
+          const gCol = gCols[Math.floor(seededRand(seed * 2.9) * gCols.length) % gCols.length];
+          const gMat = new THREE.MeshStandardMaterial({ color: gCol, roughness: 0.18, metalness: 0.06, transparent: true, opacity: 0.94 });
+          const body = new THREE.Mesh(new THREE.SphereGeometry(0.086, 12, 10), gMat);
+          body.scale.set(0.92, 1.08, 0.80);
+          body.position.y = 0.09;
+          body.castShadow = true;
+          const head = new THREE.Mesh(new THREE.SphereGeometry(0.072, 12, 10), gMat);
+          head.position.set(0, 0.20, 0.005);
+          head.castShadow = true;
+          const earGeo = new THREE.SphereGeometry(0.028, 8, 8);
+          const earL = new THREE.Mesh(earGeo, gMat);
+          earL.position.set(-0.052, 0.258, 0);
+          const earR = new THREE.Mesh(earGeo, gMat);
+          earR.position.set(0.052, 0.258, 0);
+          const snout = new THREE.Mesh(new THREE.SphereGeometry(0.026, 8, 8), gMat);
+          snout.position.set(0, 0.188, 0.062);
+          const pawGeo = new THREE.SphereGeometry(0.026, 8, 8);
+          const pFL = new THREE.Mesh(pawGeo, gMat); pFL.position.set(-0.062, 0.125, 0.048);
+          const pFR = new THREE.Mesh(pawGeo, gMat); pFR.position.set(0.062, 0.125, 0.048);
+          const pBL = new THREE.Mesh(pawGeo, gMat); pBL.position.set(-0.048, 0.028, 0.048);
+          const pBR = new THREE.Mesh(pawGeo, gMat); pBR.position.set(0.048, 0.028, 0.048);
+          g.add(body, head, earL, earR, snout, pFL, pFR, pBL, pBR);
         }
         const tierScale = tierIdx === 0 ? 1.45 : (tierIdx === 1 ? 1.25 : 1.02);
         g.scale.setScalar(tierScale);
@@ -3057,6 +3575,54 @@
             const y = -(13 * Math.cos(t) - 4.8 * Math.cos(2 * t) - 1.8 * Math.cos(3 * t) - 0.8 * Math.cos(4 * t)) / 15.2 * 1.05;
             pushRot(x, y);
           }
+        } else if (shapeId === 'flower') {
+          for (let i = 0; i < 64; i++) {
+            const a = (i / 64) * Math.PI * 2;
+            const r = 0.86 + 0.22 * Math.cos(6 * a);
+            pushRot(Math.cos(a) * r, -Math.sin(a) * r);
+          }
+        } else if (shapeId === 'cloud') {
+          for (let i = 0; i < 64; i++) {
+            const a = (i / 64) * Math.PI * 2;
+            const r = 0.88 + 0.14 * Math.cos(8 * a) + 0.05 * Math.cos(2 * a);
+            pushRot(Math.cos(a) * r, -Math.sin(a) * r);
+          }
+        } else if (shapeId === 'diamond') {
+          [[0, -1.12], [0.88, 0], [0, 1.12], [-0.88, 0]].forEach(([x, y]) => pushRot(x, y));
+        } else if (shapeId === 'clover') {
+          for (let i = 0; i < 56; i++) {
+            const a = (i / 56) * Math.PI * 2;
+            const r = 0.82 + 0.24 * Math.cos(4 * a - Math.PI);
+            pushRot(Math.cos(a) * r, -Math.sin(a) * r);
+          }
+        } else if (shapeId === 'triangle') {
+          for (let i = 0; i < 3; i++) {
+            const a = (i / 3) * Math.PI * 2 - Math.PI / 2;
+            pushRot(Math.cos(a) * 1.14, Math.sin(a) * 1.14);
+          }
+        } else if (shapeId === 'oval') {
+          for (let i = 0; i < 48; i++) {
+            const a = (i / 48) * Math.PI * 2;
+            pushRot(Math.cos(a) * 1.14, Math.sin(a) * 0.80);
+          }
+        } else if (shapeId === 'crescent') {
+          for (let i = 0; i < 56; i++) {
+            const a = (i / 56) * Math.PI * 2;
+            const r = 1.02 - 0.42 * Math.exp(-Math.pow(angDist(a, 0) / 0.56, 2));
+            pushRot(Math.cos(a) * r - 0.04, -Math.sin(a) * r);
+          }
+        } else if (shapeId === 'crown') {
+          [[-0.82, 0.78], [0.82, 0.78], [1.02, -0.56], [0.46, -0.18], [0, -1.02], [-0.46, -0.18], [-1.02, -0.56]].forEach(([x, y]) => pushRot(x, y));
+        } else if (shapeId === 'bear') {
+          const e1 = Math.PI / 2 - 0.72;
+          const e2 = Math.PI / 2 + 0.72;
+          for (let i = 0; i < 64; i++) {
+            const a = (i / 64) * Math.PI * 2;
+            const r = 0.84
+              + 0.30 * Math.exp(-Math.pow(angDist(a, e1) / 0.28, 2))
+              + 0.30 * Math.exp(-Math.pow(angDist(a, e2) / 0.28, 2));
+            pushRot(Math.cos(a) * r, -Math.sin(a) * r);
+          }
         }
         return pts;
       }
@@ -3314,22 +3880,64 @@
       }
 
       // ==================== RUANG TUMBUH MATH ENGINE ====================
-      const TOPPING_PLURALS_EN = {
-        strawberry: 'strawberries',
-        blueberry: 'blueberries',
-        cherry: 'cherries',
-        macaron: 'macarons',
-        chocochip: 'choco chips',
-        sprinkles: 'sprinkles'
+      const FILLING_THEME_MAP = {
+        strawberry_jam: 'strawberry',
+        caramel: 'caramel',
+        milk_cream: 'milk',
+        choco_ganache: 'choco',
+        blueberry_jam: 'blueberry',
+        matcha_cream: 'matcha',
+        lemon_curd: 'lemon',
+        mango_jam: 'mango',
+        taro_cream: 'taro'
       };
-      const TOPPING_SINGULAR_EN = {
+      const CREAM_THEME_MAP = {
+        vanilla: 'milk',
+        strawberry: 'strawberry',
+        matcha: 'matcha',
+        choco: 'choco',
+        sky: 'sky',
+        lemon: 'lemon'
+      };
+      const TOPPING_THEME_MAP = {
         strawberry: 'strawberry',
         blueberry: 'blueberry',
-        cherry: 'cherry',
+        cherry: 'redvelvet',
         macaron: 'macaron',
-        chocochip: 'choco chip',
-        sprinkles: 'sprinkle'
+        chocochip: 'choco',
+        sprinkles: 'rainbow',
+        oreo: 'oreo',
+        donut: 'donut',
+        marshmallow: 'marshmallow',
+        wafer: 'wafer',
+        starcandy: 'starcandy',
+        gummy: 'gummy'
       };
+
+      function pickThemeIcon(pool) {
+        if (!Array.isArray(pool) || !pool.length) return 'cupcake';
+        const candidates = pool.length > 1
+          ? pool.filter((id) => id !== state.lastThemeIconId)
+          : pool;
+        const list = candidates.length ? candidates : pool;
+        const chosen = list[Math.floor(Math.random() * list.length)];
+        state.lastThemeIconId = chosen;
+        return chosen;
+      }
+
+      function buildThemedQuizContext(iconId, dotColor, dotBorder) {
+        const meta = QUIZ_ITEMS[iconId] || QUIZ_ITEMS.cupcake;
+        return {
+          iconId,
+          nameID: meta.nameID,
+          nameEN: meta.nameEN,
+          dotLabelID: meta.dotLabelID,
+          dotLabelEN: meta.dotLabelEN,
+          iconSvg: ICON_SVGS[iconId] || ICON_SVGS.cupcake,
+          dotColor,
+          dotBorder
+        };
+      }
 
       function getSelectionContext(stepIdx) {
         const prev = steps[stepIdx - 1];
@@ -3338,65 +3946,58 @@
 
         if (prev.type === 'shape') {
           const obj = SHAPES.find((s) => s.id === tier.shape) || SHAPES[0];
-          return {
-            nameID: `kue ${obj.label.id.toLowerCase()}`,
-            nameEN: `${obj.label.en.toLowerCase()} cakes`,
-            dotLabelID: obj.label.id.toLowerCase(),
-            dotLabelEN: obj.label.en.toLowerCase(),
-            iconSvg: obj.svg,
-            dotColor: '#C98A4B',
-            dotBorder: '#8C5824'
-          };
+          const chosen = pickThemeIcon(['__shape__', 'cupcake', 'star']);
+          if (chosen === '__shape__') {
+            return {
+              iconId: `shape_${obj.id}`,
+              nameID: `kue ${obj.label.id.toLowerCase()}`,
+              nameEN: `${obj.label.en.toLowerCase()} cakes`,
+              dotLabelID: obj.label.id.toLowerCase(),
+              dotLabelEN: obj.label.en.toLowerCase(),
+              iconSvg: obj.svg,
+              dotColor: '#C98A4B',
+              dotBorder: '#8C5824'
+            };
+          }
+          return buildThemedQuizContext(chosen, '#C98A4B', '#8C5824');
         }
         if (prev.type === 'flavor') {
           const obj = FLAVORS.find((f) => f.id === tier.flavor) || FLAVORS[0];
-          return {
-            nameID: `kue ${obj.label.id.toLowerCase()}`,
-            nameEN: `${obj.label.en.toLowerCase()} cakes`,
-            dotLabelID: obj.label.id.toLowerCase(),
-            dotLabelEN: obj.label.en.toLowerCase(),
-            iconSvg: makeFlavorSvg(obj),
-            dotColor: obj.color,
-            dotBorder: obj.side
-          };
+          const iconId = pickThemeIcon(THEME_POOLS[obj.id] || THEME_POOLS.choco);
+          return buildThemedQuizContext(iconId, obj.color, obj.side);
         }
         if (prev.type === 'filling') {
           const obj = FILLINGS.find((f) => f.id === tier.filling) || FILLINGS[0];
           const isLight = obj.id === 'milk_cream';
-          return {
-            nameID: obj.label.id.toLowerCase(),
-            nameEN: `${obj.label.en.toLowerCase()} drops`,
-            dotLabelID: obj.label.id.toLowerCase(),
-            dotLabelEN: obj.label.en.toLowerCase(),
-            iconSvg: makeFillingSvg(obj),
-            dotColor: isLight ? '#E6C280' : obj.color,
-            dotBorder: isLight ? '#9E7B3B' : '#3B1C0A'
-          };
+          const themeKey = FILLING_THEME_MAP[obj.id] || 'strawberry';
+          const iconId = pickThemeIcon(THEME_POOLS[themeKey] || THEME_POOLS.strawberry);
+          return buildThemedQuizContext(
+            iconId,
+            isLight ? '#E6C280' : obj.color,
+            isLight ? '#9E7B3B' : '#3B1C0A'
+          );
         }
         if (prev.type === 'cream') {
           const obj = CREAMS.find((c) => c.id === tier.cream) || CREAMS[0];
           const isLight = obj.id === 'vanilla';
-          return {
-            nameID: `krim ${obj.label.id.toLowerCase()}`,
-            nameEN: `${obj.label.en.toLowerCase()} cream swirls`,
-            dotLabelID: `krim ${obj.label.id.toLowerCase()}`,
-            dotLabelEN: `${obj.label.en.toLowerCase()} cream`,
-            iconSvg: makeCreamSvg(obj),
-            dotColor: isLight ? '#E8C99B' : obj.color,
-            dotBorder: isLight ? '#A17F4E' : obj.shade
-          };
+          const themeKey = CREAM_THEME_MAP[obj.id] || 'milk';
+          const iconId = pickThemeIcon(THEME_POOLS[themeKey] || THEME_POOLS.milk);
+          return buildThemedQuizContext(
+            iconId,
+            isLight ? '#E8C99B' : obj.color,
+            isLight ? '#A17F4E' : obj.shade
+          );
         }
         if (prev.type === 'topping') {
           const obj = TOPPINGS.find((tp) => tp.id === tier.topping) || TOPPINGS[0];
-          return {
-            nameID: obj.label.id.toLowerCase(),
-            nameEN: TOPPING_PLURALS_EN[obj.id] || `${obj.label.en.toLowerCase()}`,
-            dotLabelID: obj.label.id.toLowerCase(),
-            dotLabelEN: TOPPING_SINGULAR_EN[obj.id] || obj.label.en.toLowerCase(),
-            iconSvg: ICON_SVGS[obj.id],
-            dotColor: obj.color,
-            dotBorder: '#2B2118'
-          };
+          const isLight = obj.id === 'marshmallow';
+          const themeKey = TOPPING_THEME_MAP[obj.id] || 'rainbow';
+          const iconId = pickThemeIcon(THEME_POOLS[themeKey] || THEME_POOLS.rainbow);
+          return buildThemedQuizContext(
+            iconId,
+            isLight ? '#F2B8C6' : obj.color,
+            isLight ? '#B57486' : '#2B2118'
+          );
         }
         return null;
       }
@@ -3574,8 +4175,8 @@
           }
           if (m === 'compare') {
             return isID
-              ? '<strong>Panduan Orang Tua:</strong> Ketuk gambar di Piring A &amp; B untuk menghitungnya, lalu pilih piring yang tepat &amp; tekan Jawab.'
-              : '<strong>Parent Guide:</strong> Tap items in Plate A &amp; B to count them, then select the right plate &amp; tap Check.';
+              ? '<strong>Panduan Orang Tua:</strong> Ketuk gambar di Piring A &amp; B untuk menghitungnya, lalu tekan tombol ceklis ✓ di kanan piring pilihan &amp; tekan Jawab.'
+              : '<strong>Parent Guide:</strong> Tap items in Plate A &amp; B to count them, then tap the ✓ checklist button on the right of your chosen plate &amp; tap Check.';
           }
           if (m === 'tenframe') {
             return isID
@@ -3983,14 +4584,27 @@
           };
           actions.appendChild(finishBtn);
         } else if (current.type !== 'quiz') {
+          const isPagedType = current.type === 'shape' || current.type === 'topping';
+          const isGrid3x3 = isPagedType || current.type === 'filling';
+          const PAGE_SIZE = 9;
           const grid = document.createElement('div');
-          grid.className = current.type === 'filling' ? 'options-grid-2x2' : 'options-grid-3x2';
+          grid.className = isGrid3x3 ? 'options-grid-3x3' : 'options-grid-3x2';
           let canConfirm = false;
+          let totalPages = 1;
+          let currentPage = 0;
 
           if (current.type === 'shape') {
             titleEl.textContent = isID ? 'Pilih bentuk kue' : 'Choose cake shape';
             canConfirm = Boolean(tier.shape);
-            SHAPES.forEach((s) => {
+            totalPages = Math.ceil(SHAPES.length / PAGE_SIZE);
+            if (enteredNewStep) {
+              const selectedIdx = SHAPES.findIndex((s) => s.id === tier.shape);
+              state.optionPage = selectedIdx >= 0 ? Math.floor(selectedIdx / PAGE_SIZE) : 0;
+            }
+            currentPage = Math.max(0, Math.min(totalPages - 1, state.optionPage));
+            state.optionPage = currentPage;
+            const visibleShapes = SHAPES.slice(currentPage * PAGE_SIZE, currentPage * PAGE_SIZE + PAGE_SIZE);
+            visibleShapes.forEach((s) => {
               grid.appendChild(
                 renderSvgOptionButton(s.svg, s.label[state.lang], tier.shape === s.id, () => {
                   tier.shape = s.id;
@@ -4042,7 +4656,15 @@
           } else if (current.type === 'topping') {
             titleEl.textContent = isID ? 'Pilih topping kue' : 'Choose cake topping';
             canConfirm = Boolean(tier.topping);
-            TOPPINGS.forEach((tp) => {
+            totalPages = Math.ceil(TOPPINGS.length / PAGE_SIZE);
+            if (enteredNewStep) {
+              const selectedIdx = TOPPINGS.findIndex((tp) => tp.id === tier.topping);
+              state.optionPage = selectedIdx >= 0 ? Math.floor(selectedIdx / PAGE_SIZE) : 0;
+            }
+            currentPage = Math.max(0, Math.min(totalPages - 1, state.optionPage));
+            state.optionPage = currentPage;
+            const visibleToppings = TOPPINGS.slice(currentPage * PAGE_SIZE, currentPage * PAGE_SIZE + PAGE_SIZE);
+            visibleToppings.forEach((tp) => {
               const svgWrapped = `<div class="option-svg" style="display:flex;align-items:center;justify-content:center;padding:4px;">${ICON_SVGS[tp.id]}</div>`;
               grid.appendChild(
                 renderSvgOptionButton(svgWrapped, tp.label[state.lang], tier.topping === tp.id, () => {
@@ -4056,6 +4678,68 @@
           }
 
           inner.appendChild(grid);
+
+          if (totalPages > 1) {
+            const pager = document.createElement('div');
+            pager.className = 'pager-bar';
+            pager.setAttribute('aria-label', isID ? 'Halaman pilihan' : 'Options pagination');
+
+            const prevBtn = document.createElement('button');
+            prevBtn.type = 'button';
+            prevBtn.className = 'pager-btn';
+            prevBtn.textContent = '◀';
+            prevBtn.disabled = currentPage <= 0;
+            prevBtn.setAttribute('aria-label', isID ? 'Halaman sebelumnya' : 'Previous page');
+            prevBtn.onclick = () => {
+              if (state.optionPage > 0) {
+                state.optionPage--;
+                playPop();
+                render();
+              }
+            };
+
+            const info = document.createElement('div');
+            info.className = 'pager-info';
+            const dots = document.createElement('div');
+            dots.className = 'pager-dots';
+            for (let p = 0; p < totalPages; p++) {
+              const dot = document.createElement('button');
+              dot.type = 'button';
+              dot.className = 'pager-dot' + (p === currentPage ? ' active' : '');
+              dot.setAttribute('aria-label', isID ? `Halaman ${p + 1}` : `Page ${p + 1}`);
+              dot.setAttribute('aria-current', p === currentPage ? 'page' : 'false');
+              dot.onclick = () => {
+                if (state.optionPage !== p) {
+                  state.optionPage = p;
+                  playPop();
+                  render();
+                }
+              };
+              dots.appendChild(dot);
+            }
+            const pageText = document.createElement('span');
+            pageText.textContent = isID
+              ? `Hal ${currentPage + 1} / ${totalPages}`
+              : `Page ${currentPage + 1} / ${totalPages}`;
+            info.append(dots, pageText);
+
+            const nextBtn = document.createElement('button');
+            nextBtn.type = 'button';
+            nextBtn.className = 'pager-btn';
+            nextBtn.textContent = '▶';
+            nextBtn.disabled = currentPage >= totalPages - 1;
+            nextBtn.setAttribute('aria-label', isID ? 'Halaman berikutnya' : 'Next page');
+            nextBtn.onclick = () => {
+              if (state.optionPage < totalPages - 1) {
+                state.optionPage++;
+                playPop();
+                render();
+              }
+            };
+
+            pager.append(prevBtn, info, nextBtn);
+            inner.appendChild(pager);
+          }
 
           const confirmBtn = document.createElement('button');
           confirmBtn.type = 'button';
@@ -4104,18 +4788,18 @@
               card.setAttribute('aria-checked', isSelected ? 'true' : 'false');
               card.tabIndex = 0;
 
+              const plateMain = document.createElement('div');
+              plateMain.className = 'plate-main';
+
               const hdr = document.createElement('div');
               hdr.className = 'plate-header';
               const lbl = document.createElement('div');
               lbl.className = 'plate-label';
-              const radio = document.createElement('span');
-              radio.className = 'plate-radio';
-              radio.textContent = isSelected ? '✓' : '';
-              lbl.append(radio, document.createTextNode(isID ? `Piring ${label}` : `Plate ${label}`));
+              lbl.textContent = isID ? `Piring ${label}` : `Plate ${label}`;
               hdr.appendChild(lbl);
 
               const tracker = buildTrackerGrid(count, q.iconSvg, `plate-${label}`, true);
-              card.append(hdr, tracker);
+              plateMain.append(hdr, tracker);
 
               const selectPlate = () => {
                 state.selectedAnswer = label;
@@ -4123,6 +4807,26 @@
                 playPop();
                 render();
               };
+
+              const checkBtn = document.createElement('button');
+              checkBtn.type = 'button';
+              checkBtn.className = 'plate-check-btn';
+              checkBtn.setAttribute('aria-label', isID ? `Pilih Piring ${label}` : `Pick Plate ${label}`);
+              checkBtn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+              const checkBox = document.createElement('span');
+              checkBox.className = 'plate-check-box';
+              checkBox.textContent = isSelected ? '✓' : '';
+              const checkTxt = document.createElement('span');
+              checkTxt.textContent = isID
+                ? (isSelected ? 'Dipilih' : 'Pilih')
+                : (isSelected ? 'Picked' : 'Pick');
+              checkBtn.append(checkBox, checkTxt);
+              checkBtn.onclick = (e) => {
+                e.stopPropagation();
+                selectPlate();
+              };
+
+              card.append(plateMain, checkBtn);
               card.onclick = selectPlate;
               card.onkeydown = (e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
@@ -4350,6 +5054,8 @@
         state.selectedAnswer = null;
         state.quizWrong = false;
         state.litItems.clear();
+        state.optionPage = 0;
+        state.lastThemeIconId = '';
         state.spellNameSource = '';
         state.nameTarget = [];
         state.spellTiles = [];
