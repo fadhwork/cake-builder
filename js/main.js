@@ -36,13 +36,27 @@
           };
         });
 
+        document.querySelectorAll('#startDiffPins .range-pin').forEach((btn) => {
+          btn.onclick = () => {
+            state.difficulty = Number(btn.dataset.diff);
+            state.quizDeck = [];
+            state.lastQuizMode = '';
+            savePrefs();
+            playPop();
+            render();
+          };
+        });
+
         function startGame() {
           const entered = startNameInput ? startNameInput.value.trim().slice(0, 24) : '';
           state.childName = entered || (state.lang === 'en' ? 'Friend' : 'Teman');
           if (startNameInput) startNameInput.value = ['Teman', 'Friend'].includes(state.childName) ? '' : state.childName;
           if (!state.activeRanges.length) state.activeRanges = ['6-10'];
+          if (!state.activeCategories.length) state.activeCategories = [...VALID_CATEGORIES];
           state.started = true;
           state.quiz = null;
+          state.quizDeck = [];
+          state.lastQuizMode = '';
           state.selectedAnswer = null;
           state.quizWrong = false;
           state.litItems.clear();
@@ -215,10 +229,24 @@
         const modal = document.getElementById('settingsModal');
         const childNameInput = document.getElementById('childNameInput');
         let draftRanges = [...state.activeRanges];
+        let draftDifficulty = state.difficulty;
+        let draftCategories = [...state.activeCategories];
 
         function syncPinUI() {
           document.querySelectorAll('#rangePins .range-pin').forEach((btn) => {
-            btn.classList.toggle('selected', draftRanges.includes(btn.dataset.range));
+            const selected = draftRanges.includes(btn.dataset.range);
+            btn.classList.toggle('selected', selected);
+            btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+          });
+          document.querySelectorAll('#diffPins .range-pin').forEach((btn) => {
+            const selected = Number(btn.dataset.diff) === draftDifficulty;
+            btn.classList.toggle('selected', selected);
+            btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+          });
+          document.querySelectorAll('#catPins .range-pin').forEach((btn) => {
+            const selected = draftCategories.includes(btn.dataset.cat);
+            btn.classList.toggle('selected', selected);
+            btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
           });
         }
 
@@ -228,8 +256,11 @@
           const nextName = childNameInput.value.trim().slice(0, 24) || (state.lang === 'en' ? 'Friend' : 'Teman');
           state.childName = nextName;
           state.activeRanges = draftRanges.length ? [...draftRanges] : ['6-10'];
-          state.hardMode = document.getElementById('hardModeInput').checked;
+          state.difficulty = VALID_DIFFICULTIES.includes(draftDifficulty) ? draftDifficulty : 0;
+          state.activeCategories = draftCategories.length ? [...draftCategories] : [...VALID_CATEGORIES];
           state.quiz = null;
+          state.quizDeck = [];
+          state.lastQuizMode = '';
           state.selectedAnswer = null;
           state.quizWrong = false;
           state.litItems.clear();
@@ -268,10 +299,32 @@
           };
         });
 
+        document.querySelectorAll('#diffPins .range-pin').forEach((btn) => {
+          btn.onclick = () => {
+            draftDifficulty = Number(btn.dataset.diff);
+            playPop();
+            syncPinUI();
+          };
+        });
+
+        document.querySelectorAll('#catPins .range-pin').forEach((btn) => {
+          btn.onclick = () => {
+            const val = btn.dataset.cat;
+            if (draftCategories.includes(val)) {
+              if (draftCategories.length > 1) draftCategories = draftCategories.filter((c) => c !== val);
+            } else {
+              draftCategories.push(val);
+            }
+            playPop();
+            syncPinUI();
+          };
+        });
+
         document.getElementById('settingsBtn').onclick = () => {
           childNameInput.value = state.childName;
-          document.getElementById('hardModeInput').checked = state.hardMode;
           draftRanges = [...state.activeRanges];
+          draftDifficulty = state.difficulty;
+          draftCategories = [...state.activeCategories];
           syncPinUI();
           modal.classList.add('open');
         };

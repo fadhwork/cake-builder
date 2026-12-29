@@ -3,6 +3,8 @@
 // ==================== HELPERS & PREFERENCE PERSISTENCE ====================
       const PREFS_KEY = 'kue_bertingkat_prefs_v1';
       const VALID_RANGES = ['1-5', '6-10', '11-15', '16-20'];
+      const VALID_DIFFICULTIES = [0, 1, 2];
+      const VALID_CATEGORIES = ['Numerik', 'Geometri', 'Logika'];
 
       function escapeHtml(str) {
         return String(str).replace(/[&<>"']/g, (ch) => ({
@@ -20,7 +22,8 @@
           sound: true,
           childName: '',
           activeRanges: ['6-10'],
-          hardMode: true
+          difficulty: 0,
+          activeCategories: [...VALID_CATEGORIES]
         };
         try {
           const raw = localStorage.getItem(PREFS_KEY);
@@ -35,13 +38,20 @@
           const activeRanges = Array.isArray(parsed.activeRanges)
             ? parsed.activeRanges.filter((r) => VALID_RANGES.includes(r))
             : [];
-          const hardMode = typeof parsed.hardMode === 'boolean' ? parsed.hardMode : defaults.hardMode;
+          const diffNum = Number(parsed.difficulty);
+          const difficulty = Number.isInteger(diffNum) && VALID_DIFFICULTIES.includes(diffNum)
+            ? diffNum
+            : defaults.difficulty;
+          const activeCategories = Array.isArray(parsed.activeCategories)
+            ? [...new Set(parsed.activeCategories.filter((c) => VALID_CATEGORIES.includes(c)))]
+            : [];
           return {
             lang,
             sound,
             childName,
             activeRanges: activeRanges.length ? [...new Set(activeRanges)] : defaults.activeRanges,
-            hardMode
+            difficulty,
+            activeCategories: activeCategories.length ? activeCategories : [...VALID_CATEGORIES]
           };
         } catch (_) {
           return defaults;
@@ -55,7 +65,8 @@
             sound: state.sound,
             childName: ['Teman', 'Friend'].includes(state.childName) ? '' : state.childName,
             activeRanges: state.activeRanges,
-            hardMode: state.hardMode
+            difficulty: state.difficulty,
+            activeCategories: state.activeCategories
           }));
         } catch (_) {}
       }
@@ -148,7 +159,8 @@
         sound: savedPrefs.sound,
         childName: savedPrefs.childName || (savedPrefs.lang === 'en' ? 'Friend' : 'Teman'),
         activeRanges: savedPrefs.activeRanges,
-        hardMode: savedPrefs.hardMode,
+        difficulty: savedPrefs.difficulty,
+        activeCategories: savedPrefs.activeCategories,
         step: 0,
         completed: false,
         candlesLit: true,
@@ -158,6 +170,8 @@
           { shape: 'round', flavor: null, filling: null, cream: null, topping: null, unlocked: false }
         ],
         quiz: null,
+        quizDeck: [],
+        lastQuizMode: '',
         selectedAnswer: null,
         quizWrong: false,
         lastQuizSignature: '',
@@ -175,6 +189,7 @@
       let quizOverlayTimer = null;
       let lastPlacedLetterAngle = 0;
       let lastRenderedStep = -1;
+      let micBlowLevel = 0;
 
       function initSpellingStep(force = false) {
         if (!force && state.spellNameSource === state.childName && state.nameTarget.length > 0) {

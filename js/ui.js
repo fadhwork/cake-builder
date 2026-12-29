@@ -61,6 +61,17 @@
           btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
         });
 
+        const diffLabels = isID ? ['Mudah', 'Sedang', 'Sulit'] : ['Easy', 'Medium', 'Hard'];
+        const startLblDiff = document.getElementById('startLblDiff');
+        if (startLblDiff) startLblDiff.textContent = isID ? 'Tingkat Kesulitan' : 'Difficulty';
+        document.querySelectorAll('#startDiffPins .range-pin').forEach((btn) => {
+          const d = Number(btn.dataset.diff);
+          const isSelected = state.difficulty === d;
+          btn.textContent = diffLabels[d] || btn.textContent;
+          btn.classList.toggle('selected', isSelected);
+          btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+        });
+
         document.getElementById('startPlayBtn').textContent = isID
           ? '🎂 Mulai Buat Kue!'
           : '🎂 Start Building!';
@@ -68,12 +79,67 @@
 
       let micStream = null;
       let micCtx = null;
+      let micRafId = null;
+      let micStarting = false;
+      let micStatusMsg = '';
+
+      function computeMicMetrics(timeData, freqData, sampleRate = 48000, fftSize = 1024) {
+        let sumSq = 0;
+        for (let i = 0; i < timeData.length; i++) {
+          const n = (timeData[i] - 128) / 128;
+          sumSq += n * n;
+        }
+        const rms = timeData.length ? Math.sqrt(sumSq / timeData.length) : 0;
+        const binHz = sampleRate / fftSize;
+        const binLo = Math.max(1, Math.floor(60 / binHz));
+        const binHi = Math.min(freqData.length - 1, Math.ceil(700 / binHz));
+        let sumFreq = 0;
+        let countFreq = 0;
+        for (let i = binLo; i <= binHi; i++) {
+          sumFreq += freqData[i] / 255;
+          countFreq++;
+        }
+        const lowFreq = countFreq ? sumFreq / countFreq : 0;
+        return { rms, lowFreq };
+      }
+
+      function getMicErrorMessage(err) {
+        const isID = state.lang === 'id';
+        if (!window.isSecureContext) {
+          return isID
+            ? 'Mikrofon hanya jalan di HTTPS. Buka lewat Chrome/Safari (bukan browser dalam aplikasi seperti WhatsApp/IG).'
+            : 'Microphone requires HTTPS. Open in Chrome/Safari instead of an in-app browser.';
+        }
+        const name = err && err.name ? err.name : '';
+        if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+          return isID
+            ? 'Izin mikrofon ditolak. Aktifkan izin mikrofon di browser, atau pakai tombol Tiup Lilin ya.'
+            : 'Microphone permission denied. Enable mic access in your browser, or use Blow Candles.';
+        }
+        if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+          return isID
+            ? 'Mikrofon tidak ditemukan di perangkat ini. Pakai tombol Tiup Lilin ya.'
+            : 'No microphone found on this device. Use the Blow Candles button.';
+        }
+        return isID
+          ? 'Mikrofon tidak bisa diakses. Coba buka langsung di Chrome/Safari atau pakai tombol Tiup Lilin.'
+          : 'Microphone unavailable. Try opening directly in Chrome/Safari or use Blow Candles.';
+      }
+
       function stopMic() {
+        if (micRafId !== null) {
+          cancelAnimationFrame(micRafId);
+          micRafId = null;
+        }
         if (micStream) micStream.getTracks().forEach((t) => t.stop());
         if (micCtx) micCtx.close().catch(() => {});
         micStream = micCtx = null;
+        micStarting = false;
+        micBlowLevel = 0;
       }
+
       function blowOut() {
+        micStatusMsg = '';
         stopMic();
         if (!state.completed || !state.candlesLit) return;
         state.candlesLit = false;
@@ -82,30 +148,167 @@
         spawnSmokePuffs();
         render();
       }
+
       async function startMic() {
-        const fail = () => alert(state.lang === 'id' ? 'Mikrofon tidak bisa dipakai. Pakai tombol Tiup Lilin ya.' : 'Microphone unavailable. Use the Blow Candles button.');
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-          if (!state.completed || !state.candlesLit || micStream) { stream.getTracks().forEach((t) => t.stop()); return; }
-          micStream = stream;
-          micCtx = new AudioCtx();
-          micCtx.resume();
-          const an = micCtx.createAnalyser();
-          an.fftSize = 1024;
-          micCtx.createMediaStreamSource(stream).connect(an);
-          const data = new Uint8Array(an.fftSize);
-          let frames = 0, base = 0, loud = 0;
-          (function listen() {
-            if (micStream !== stream) return;
-            an.getByteTimeDomainData(data);
-            const rms = Math.sqrt(data.reduce((sum, v) => sum + Math.pow((v - 128) / 128, 2), 0) / data.length);
-            if (++frames <= 30) base += rms / 30;
-            else loud = rms > Math.max(0.12, Math.min(base * 3, 0.4)) ? loud + 1 : Math.max(0, loud - 1);
-            if (loud > 12) blowOut();
-            else requestAnimationFrame(listen);
-          })();
+        if (micStarting) return;
+        if (micStream) {
+          micStatusMsg = '';
+          stopMic();
           render();
-        } catch (_) { stopMic(); fail(); }
+          return;
+        }
+        const isID = state.lang === 'id';
+        micStatusMsg = '';
+
+        if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          micStatusMsg = !window.isSecureContext
+            ? getMicErrorMessage(null)
+            : (isID
+              ? 'Browser ini belum mendukung mikrofon. Buka lewat Chrome/Safari atau pakai tombol Tiup Lilin.'
+              : 'This browser does not support microphone input. Open in Chrome/Safari or use Blow Candles.');
+          render();
+          return;
+        }
+
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) {
+          micStatusMsg = isID
+            ? 'Audio browser tidak tersedia untuk mikrofon. Pakai tombol Tiup Lilin ya.'
+            : 'Browser audio is unavailable for microphone input. Use Blow Candles.';
+          render();
+          return;
+        }
+
+        micStarting = true;
+        render();
+
+        // Create & resume AudioContext synchronously inside user click gesture for iOS Safari / Chrome
+        let ctx = null;
+        try {
+          ctx = new Ctx();
+          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+        } catch (_) {}
+
+        try {
+          let stream;
+          try {
+            stream = await navigator.mediaDevices.getUserMedia({
+              audio: {
+                echoCancellation: false,
+                noiseSuppression: false,
+                autoGainControl: true
+              }
+            });
+          } catch (constraintErr) {
+            const cName = constraintErr && constraintErr.name ? constraintErr.name : '';
+            if (cName === 'NotAllowedError' || cName === 'PermissionDeniedError' || cName === 'NotFoundError' || cName === 'DevicesNotFoundError') {
+              throw constraintErr;
+            }
+            stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          }
+
+          if (!state.completed || !state.candlesLit) {
+            stream.getTracks().forEach((t) => t.stop());
+            if (ctx) ctx.close().catch(() => {});
+            micStarting = false;
+            return;
+          }
+
+          if (!ctx || ctx.state === 'closed') ctx = new Ctx();
+          if (ctx.state === 'suspended') await ctx.resume().catch(() => {});
+
+          micStream = stream;
+          micCtx = ctx;
+          micStarting = false;
+
+          const an = ctx.createAnalyser();
+          an.fftSize = 1024;
+          an.smoothingTimeConstant = 0.35;
+
+          const source = ctx.createMediaStreamSource(stream);
+          // Connect through zero-gain node to destination so WebKit/Safari continuously pulls audio frames
+          const silentGain = ctx.createGain();
+          silentGain.gain.value = 0;
+          source.connect(an);
+          an.connect(silentGain);
+          silentGain.connect(ctx.destination);
+
+          const timeData = new Uint8Array(an.fftSize);
+          const freqData = new Uint8Array(an.frequencyBinCount);
+          const sampleRate = ctx.sampleRate || 48000;
+
+          let frames = 0;
+          let baseRms = 0;
+          let baseLow = 0;
+          let blowProgress = 0;
+          let lastTime = performance.now();
+
+          render();
+
+          const listen = (now) => {
+            if (micStream !== stream) return;
+            const dt = Math.min(0.1, Math.max(0.008, (now - lastTime) / 1000));
+            lastTime = now;
+
+            an.getByteTimeDomainData(timeData);
+            an.getByteFrequencyData(freqData);
+            const { rms, lowFreq } = computeMicMetrics(timeData, freqData, sampleRate, an.fftSize);
+
+            if (frames < 12) {
+              frames++;
+              baseRms += rms / 12;
+              baseLow += lowFreq / 12;
+            } else {
+              const rmsThresh = Math.max(0.032, baseRms * 2.1);
+              const windThresh = Math.max(0.16, baseLow * 1.9);
+              const rmsHit = rms > rmsThresh;
+              const windHit = lowFreq > windThresh;
+
+              if (rmsHit || windHit) {
+                blowProgress = Math.min(1, blowProgress + dt * 3.4);
+              } else {
+                blowProgress = Math.max(0, blowProgress - dt * 1.6);
+                // Slowly track baseline downward when quiet so initial taps don't lock a high threshold
+                baseRms = Math.min(baseRms, rms * 0.9 + baseRms * 0.1);
+                baseLow = Math.min(baseLow, lowFreq * 0.9 + baseLow * 0.1);
+              }
+
+              const strength = Math.max(
+                0,
+                Math.min(
+                  1,
+                  Math.max(
+                    (rms - Math.max(0.02, baseRms * 1.4)) / 0.08,
+                    (lowFreq - Math.max(0.10, baseLow * 1.4)) / 0.28
+                  )
+                )
+              );
+              micBlowLevel = Math.max(blowProgress, strength * 0.75);
+
+              const fillEl = document.getElementById('micMeterFill');
+              if (fillEl) fillEl.style.width = `${Math.round(micBlowLevel * 100)}%`;
+              const statusEl = document.getElementById('micStatusText');
+              if (statusEl) {
+                const curID = state.lang === 'id';
+                statusEl.textContent = blowProgress > 0.25
+                  ? (curID ? 'Terus tiup sedikit lagi! 💨' : 'Keep blowing! 💨')
+                  : (curID ? 'Tiup dekat mikrofon ya! 💨' : 'Blow near the mic! 💨');
+              }
+
+              if (blowProgress >= 1) {
+                blowOut();
+                return;
+              }
+            }
+            micRafId = requestAnimationFrame(listen);
+          };
+          micRafId = requestAnimationFrame(listen);
+        } catch (err) {
+          if (ctx) ctx.close().catch(() => {});
+          stopMic();
+          micStatusMsg = getMicErrorMessage(err);
+          render();
+        }
       }
 
       const GALLERY_KEY = 'kue_galeri_v1';
@@ -217,9 +420,22 @@
         document.getElementById('lblRange').textContent = isID
           ? 'Rentang Angka Soal (bisa pilih lebih dari satu)'
           : 'Number Ranges (select one or more)';
-        document.getElementById('lblHard').textContent = isID
-          ? 'Mode Tantangan (Perbandingan, Ten-Frame & Urutan)'
-          : 'Challenge Mode (Compare, Ten-Frame & Sequence)';
+        const diffLabelsModal = isID ? ['Mudah', 'Sedang', 'Sulit'] : ['Easy', 'Medium', 'Hard'];
+        const lblDiff = document.getElementById('lblDiff');
+        if (lblDiff) lblDiff.textContent = isID ? 'Tingkat Kesulitan' : 'Difficulty';
+        document.querySelectorAll('#diffPins .range-pin').forEach((btn) => {
+          const d = Number(btn.dataset.diff);
+          if (diffLabelsModal[d]) btn.textContent = diffLabelsModal[d];
+        });
+        const catLabelsModal = isID
+          ? { Numerik: 'Numerik', Geometri: 'Geometri', Logika: 'Logika' }
+          : { Numerik: 'Numeric', Geometri: 'Geometry', Logika: 'Logic' };
+        const lblCat = document.getElementById('lblCat');
+        if (lblCat) lblCat.textContent = isID ? 'Kategori Soal (bisa pilih lebih dari satu)' : 'Question Categories (select one or more)';
+        document.querySelectorAll('#catPins .range-pin').forEach((btn) => {
+          const cat = btn.dataset.cat;
+          if (catLabelsModal[cat]) btn.textContent = catLabelsModal[cat];
+        });
         document.getElementById('closeSettingsBtn').textContent = isID ? 'Batal' : 'Cancel';
         document.getElementById('saveSettingsBtn').textContent = isID ? 'Simpan' : 'Save';
 
@@ -274,8 +490,17 @@
           };
           const more = document.createElement('div');
           more.className = 'celebration-row';
-          if (state.candlesLit && navigator.mediaDevices) {
-            more.append(extra(micStream ? (isID ? '🎤 Ayo tiup!' : '🎤 Blow now!') : (isID ? '🎤 Tiup pakai mik' : '🎤 Use mic'), () => { if (!micStream) startMic(); }));
+          if (state.candlesLit) {
+            const micLabel = micStarting
+              ? (isID ? '🎤 Menghubungkan...' : '🎤 Connecting...')
+              : (micStream
+                ? (isID ? '🎤 Stop mik' : '🎤 Stop mic')
+                : (isID ? '🎤 Tiup pakai mik' : '🎤 Use mic'));
+            const micBtn = extra(micLabel, () => startMic());
+            if (micStream) micBtn.classList.add('mic-active');
+            micBtn.disabled = micStarting;
+            micBtn.setAttribute('aria-pressed', micStream ? 'true' : 'false');
+            more.append(micBtn);
           }
           more.append(
             extra(isID ? '💾 Simpan' : '💾 Save', (n) => { const ok = saveToGallery(); n.textContent = ok ? (isID ? '✓ Tersimpan' : '✓ Saved') : (isID ? 'Gagal simpan' : 'Save failed'); n.disabled = ok; }),
@@ -289,7 +514,36 @@
           restartBtn.onclick = resetGame;
 
           more.append(restartBtn);
-          btnRow.append(blowBtn, more);
+          btnRow.append(blowBtn);
+          if (state.candlesLit && micStream) {
+            const meterBox = document.createElement('div');
+            meterBox.className = 'mic-meter-box';
+            meterBox.setAttribute('role', 'status');
+            meterBox.setAttribute('aria-live', 'polite');
+
+            const track = document.createElement('div');
+            track.className = 'mic-meter-track';
+            const fill = document.createElement('div');
+            fill.className = 'mic-meter-fill';
+            fill.id = 'micMeterFill';
+            fill.style.width = `${Math.round(micBlowLevel * 100)}%`;
+            track.appendChild(fill);
+
+            const statusTxt = document.createElement('div');
+            statusTxt.className = 'mic-meter-label';
+            statusTxt.id = 'micStatusText';
+            statusTxt.textContent = isID ? 'Tiup dekat mikrofon ya! 💨' : 'Blow near the mic! 💨';
+
+            meterBox.append(track, statusTxt);
+            btnRow.append(meterBox);
+          } else if (state.candlesLit && micStatusMsg) {
+            const errHint = document.createElement('p');
+            errHint.className = 'mic-error-hint';
+            errHint.setAttribute('role', 'alert');
+            errHint.textContent = micStatusMsg;
+            btnRow.append(errHint);
+          }
+          btnRow.append(more);
           inner.appendChild(btnRow);
           document.getElementById('parentGuide').innerHTML = '';
           return;
@@ -745,7 +999,7 @@
               platesStack.appendChild(card);
             });
             inner.appendChild(platesStack);
-          } else {
+          } else if (q.mode === 'count' || q.mode === 'tenframe') {
             const box = document.createElement('div');
             box.className = 'quiz-box';
 
@@ -808,17 +1062,6 @@
                 wrap.appendChild(tf);
               }
               box.appendChild(wrap);
-            } else if (q.mode === 'sequence') {
-              titleEl.textContent = isID ? 'Angka berapa yang hilang?' : 'Which number is missing?';
-              const row = document.createElement('div');
-              row.className = 'seq-row';
-              q.seq.forEach((n, idx) => {
-                const chip = document.createElement('div');
-                chip.className = 'seq-chip' + (idx === q.blankIdx ? ' blank' : '');
-                chip.textContent = idx === q.blankIdx ? '?' : String(n);
-                row.appendChild(chip);
-              });
-              box.appendChild(row);
             }
 
             inner.appendChild(box);
@@ -840,16 +1083,25 @@
               ansGrid.appendChild(btn);
             });
             actions.appendChild(ansGrid);
+          } else {
+            renderRichQuiz(q, inner, actions, titleEl, isID);
           }
 
           const actionRow = document.createElement('div');
           actionRow.className = 'quiz-action-row';
 
+          let canSubmit = state.selectedAnswer !== null;
+          if (q.mode === 'order') {
+            canSubmit = Boolean(state.selectedAnswer && ((state.selectedAnswer.a || 0) + (state.selectedAnswer.b || 0) > 0));
+          } else if (q.mode === 'sorttier') {
+            canSubmit = Array.isArray(state.selectedAnswer) && state.selectedAnswer.length === q.tierCount;
+          }
+
           const checkBtn = document.createElement('button');
           checkBtn.type = 'button';
           checkBtn.className = 'confirm-btn';
           checkBtn.textContent = isID ? '✓ Jawab' : '✓ Check';
-          checkBtn.disabled = state.selectedAnswer === null || state.isTransitioning;
+          checkBtn.disabled = !canSubmit || state.isTransitioning;
           checkBtn.onclick = () => checkQuizAnswer();
 
           actionRow.appendChild(checkBtn);
@@ -858,7 +1110,7 @@
           if (state.quizWrong) {
             const feedbackEl = document.createElement('div');
             feedbackEl.className = 'feedback';
-            feedbackEl.textContent = isID ? 'Coba hitung lagi ya!' : 'Try counting again!';
+            feedbackEl.textContent = isID ? 'Coba lagi ya!' : 'Try again!';
             actions.appendChild(feedbackEl);
           }
         }
@@ -888,7 +1140,7 @@
         const cls = isCorrect ? 'correct' : 'wrong';
         const text = isCorrect
           ? (isID ? 'Benar! Hebat!' : 'Correct! Great job!')
-          : (isID ? 'Coba hitung lagi ya!' : 'Try counting again!');
+          : (isID ? 'Coba lagi ya!' : 'Try again!');
 
         overlay.innerHTML = `<div class="feedback-badge ${cls}">${symbol}</div><div class="feedback-label ${cls}">${escapeHtml(text)}</div>`;
         overlay.classList.add('show');
@@ -926,7 +1178,7 @@
 
       function checkQuizAnswer() {
         if (!state.quiz || state.selectedAnswer === null || state.isTransitioning) return;
-        if (state.selectedAnswer === state.quiz.answer) {
+        if (isQuizAnswerCorrect(state.quiz, state.selectedAnswer)) {
           playConfirm();
           showQuizOverlay(true, () => {
             state.quiz = null;
@@ -954,6 +1206,7 @@
       }
 
       function resetGame() {
+        micStatusMsg = '';
         stopMic();
         lastSigs = null;
         clearQuizOverlay();
@@ -963,6 +1216,8 @@
         state.completed = false;
         state.candlesLit = true;
         state.quiz = null;
+        state.quizDeck = [];
+        state.lastQuizMode = '';
         state.selectedAnswer = null;
         state.quizWrong = false;
         state.litItems.clear();

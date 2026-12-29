@@ -299,10 +299,13 @@
             if (cameraDirty) applyOrthoFrustum(sw, sh, currentFrustumH);
 
             runAnims(now);
+            const blow = Math.max(0, Math.min(1, micBlowLevel || 0));
             flames.forEach((f) => {
               f.flame.material.uniforms.uTime.value = elapsed;
               f.flame.quaternion.copy(cakeRoot.quaternion).invert().multiply(camera.quaternion);
-              f.mesh.children[0].material.opacity = 0.45 + Math.sin(elapsed * 11 + f.phase) * 0.08;
+              f.mesh.scale.set(1 + blow * 0.25, Math.max(0.28, 1 - blow * 0.62), 1);
+              f.mesh.rotation.z = blow > 0.01 ? (0.35 * blow + Math.sin(elapsed * 34 + f.phase) * 0.22 * blow) : 0;
+              f.mesh.children[0].material.opacity = (0.45 + Math.sin(elapsed * 11 + f.phase) * 0.08) * (1 - blow * 0.45);
             });
             for (let i = smokeParticles.length - 1; i >= 0; i--) {
               const p = smokeParticles[i];

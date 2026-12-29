@@ -166,14 +166,53 @@
         return [...set].sort((a, b) => a - b);
       }
 
-      function makeQuizOnce(stepIdx) {
+      function buildBalancedQuizDeck() {
+        const activeCats = (Array.isArray(state.activeCategories) && state.activeCategories.length)
+          ? state.activeCategories
+          : VALID_CATEGORIES;
+        const perCat = activeCats.map((cat) => {
+          const items = QUIZ_CATALOG.filter((q) => q.category === cat).map((q) => q.id);
+          return qtShuffle(items);
+        }).filter((arr) => arr.length > 0);
+        const catOrder = qtShuffle(perCat);
+        const deck = [];
+        let more = true;
+        while (more) {
+          more = false;
+          for (const bucket of catOrder) {
+            if (bucket.length) {
+              deck.push(bucket.shift());
+              more = true;
+            }
+          }
+        }
+        return deck;
+      }
+
+      function pickNextQuizMode() {
+        if (!Array.isArray(state.quizDeck) || state.quizDeck.length === 0) {
+          state.quizDeck = buildBalancedQuizDeck();
+        }
+        if (state.quizDeck.length > 1 && state.quizDeck[0] === state.lastQuizMode) {
+          const swapIdx = state.quizDeck.findIndex((m) => m !== state.lastQuizMode);
+          if (swapIdx > 0) {
+            const tmp = state.quizDeck[0];
+            state.quizDeck[0] = state.quizDeck[swapIdx];
+            state.quizDeck[swapIdx] = tmp;
+          }
+        }
+        const mode = state.quizDeck.shift() || 'count';
+        state.lastQuizMode = mode;
+        return mode;
+      }
+
+      function makeQuizOnce(stepIdx, forcedMode = null) {
         const pool = getNumberPool();
         const minVal = Math.min(...pool);
         const maxVal = Math.max(...pool);
-        const modes = state.hardMode
-          ? ['count', 'compare', 'tenframe', 'sequence']
-          : ['count'];
-        const mode = modes[Math.floor(Math.random() * modes.length)];
+        const N = Math.max(5, maxVal);
+        const D = VALID_DIFFICULTIES.includes(state.difficulty) ? state.difficulty : 0;
+        const mode = forcedMode || pickNextQuizMode();
         const ctx = getSelectionContext(stepIdx);
         const svgList = [
           ICON_SVGS.strawberry,
@@ -191,45 +230,42 @@
         const dotColor = ctx ? ctx.dotColor : null;
         const dotBorder = ctx ? ctx.dotBorder : null;
 
+        if (QUIZ_GENERATORS[mode]) {
+          const rich = QUIZ_GENERATORS[mode]({ N, D, pool, ctx, minVal, maxVal });
+          return {
+            ...rich,
+            iconSvg: rich.iconSvg || iconSvg,
+            itemNameID: rich.itemNameID || itemNameID,
+            itemNameEN: rich.itemNameEN || itemNameEN,
+            dotLabelID: rich.dotLabelID || dotLabelID,
+            dotLabelEN: rich.dotLabelEN || dotLabelEN,
+            dotColor: rich.dotColor || dotColor,
+            dotBorder: rich.dotBorder || dotBorder
+          };
+        }
+
         if (mode === 'compare') {
           const a = pickFromPool(pool);
           const others = pool.filter((n) => n !== a);
           const b = others.length ? pickFromPool(others) : (a > 1 ? a - 1 : a + 1);
           const askMore = Math.random() > 0.5;
           const answer = askMore ? (a > b ? 'A' : 'B') : (a < b ? 'A' : 'B');
-          return { mode, a, b, askMore, answer, iconSvg, itemNameID, itemNameEN, dotLabelID, dotLabelEN, dotColor, dotBorder };
-        }
-
-        if (mode === 'sequence') {
-          const target = pickFromPool(pool);
-          const minStart = Math.max(minVal, target - 3);
-          const maxStart = Math.min(target, maxVal - 3);
-          let start;
-          if (maxStart >= minStart) {
-            const prefMax = Math.min(target - 1, maxStart);
-            const upper = prefMax >= minStart ? prefMax : maxStart;
-            start = minStart + Math.floor(Math.random() * (upper - minStart + 1));
-          } else {
-            start = Math.max(1, target - Math.floor(Math.random() * 3));
-          }
-          const seq = [start, start + 1, start + 2, start + 3];
-          const blankIdx = target - start;
-          const answer = seq[blankIdx];
-          return { mode, seq, blankIdx, answer, itemNameID, itemNameEN, dotLabelID, dotLabelEN, choices: makeUniqueChoices(answer, minVal, maxVal) };
+          return { mode, category: 'Numerik', interaction: 'compare', a, b, askMore, answer, iconSvg, itemNameID, itemNameEN, dotLabelID, dotLabelEN, dotColor, dotBorder };
         }
 
         const target = pickFromPool(pool);
-        return { mode, target, answer: target, iconSvg, itemNameID, itemNameEN, dotLabelID, dotLabelEN, dotColor, dotBorder, choices: makeUniqueChoices(target, minVal, maxVal) };
+        return { mode, category: 'Numerik', interaction: 'options', target, answer: target, iconSvg, itemNameID, itemNameEN, dotLabelID, dotLabelEN, dotColor, dotBorder, choices: makeUniqueChoices(target, minVal, maxVal) };
       }
 
       function makeQuiz(stepIdx) {
-        let q = makeQuizOnce(stepIdx);
+        const mode = pickNextQuizMode();
+        let q = makeQuizOnce(stepIdx, mode);
         for (let attempt = 0; attempt < 3; attempt++) {
-          const sig = `${q.mode}:${q.answer}`;
+          const sig = `${q.mode}:${JSON.stringify(q.answer)}`;
           if (sig !== state.lastQuizSignature) break;
-          q = makeQuizOnce(stepIdx);
+          q = makeQuizOnce(stepIdx, mode);
         }
-        state.lastQuizSignature = `${q.mode}:${q.answer}`;
+        state.lastQuizSignature = `${q.mode}:${JSON.stringify(q.answer)}`;
         return q;
       }
 
@@ -295,6 +331,12 @@
         if (!current) return '';
         const safeName = escapeHtml(state.childName);
         if (current.type === 'quiz' && state.quiz) {
+          const talk = isID ? state.quiz.talkPromptID : state.quiz.talkPromptEN;
+          if (talk) {
+            return isID
+              ? `<strong>Panduan Orang Tua:</strong> ${escapeHtml(talk)}`
+              : `<strong>Parent Guide:</strong> ${escapeHtml(talk)}`;
+          }
           const m = state.quiz.mode;
           if (m === 'count') {
             return isID

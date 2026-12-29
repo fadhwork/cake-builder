@@ -10,7 +10,7 @@
     window.__THREE_LOAD_FAILED = false;
   </script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" onerror="window.__THREE_LOAD_FAILED = true;"></script>
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css?v=20261228" />
 </head>
 <body>
   <!-- Start / Setup Screen -->
@@ -53,6 +53,16 @@
           <button type="button" class="range-pin" data-range="16-20">16 – 20</button>
         </div>
         <p class="start-range-caption" id="startRangeCaption">Orang tua dapat memilih lebih dari satu rentang angka sekaligus.</p>
+      </div>
+
+      <!-- Difficulty Selector (Mudah / Sedang / Sulit) -->
+      <div class="start-field">
+        <span class="start-label" id="startLblDiff">Tingkat Kesulitan</span>
+        <div class="pin-grid pin-grid-3" id="startDiffPins">
+          <button type="button" class="range-pin" data-diff="0">Mudah</button>
+          <button type="button" class="range-pin" data-diff="1">Sedang</button>
+          <button type="button" class="range-pin" data-diff="2">Sulit</button>
+        </div>
       </div>
 
       <button type="button" id="startPlayBtn" class="start-play-btn">🎂 Mulai Buat Kue!</button>
@@ -126,9 +136,21 @@
           <button type="button" class="range-pin" data-range="16-20">16 – 20</button>
         </div>
       </label>
-      <label class="row">
-        <input id="hardModeInput" type="checkbox" checked />
-        <span id="lblHard">Mode Tantangan (Perbandingan, Ten-Frame &amp; Urutan)</span>
+      <label>
+        <span id="lblDiff">Tingkat Kesulitan</span>
+        <div class="pin-grid pin-grid-3" id="diffPins">
+          <button type="button" class="range-pin" data-diff="0">Mudah</button>
+          <button type="button" class="range-pin" data-diff="1">Sedang</button>
+          <button type="button" class="range-pin" data-diff="2">Sulit</button>
+        </div>
+      </label>
+      <label>
+        <span id="lblCat">Kategori Soal (bisa pilih lebih dari satu)</span>
+        <div class="pin-grid pin-grid-3" id="catPins">
+          <button type="button" class="range-pin" data-cat="Numerik">Numerik</button>
+          <button type="button" class="range-pin" data-cat="Geometri">Geometri</button>
+          <button type="button" class="range-pin" data-cat="Logika">Logika</button>
+        </div>
       </label>
       <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
         <button type="button" id="closeSettingsBtn" class="btn-secondary">Batal</button>
@@ -137,13 +159,14 @@
     </div>
   </div>
 
-  <script src="js/data.js"></script>
-  <script src="js/state.js"></script>
-  <script src="js/audio.js"></script>
-  <script src="js/cake3d.js"></script>
-  <script src="js/fallback2d.js"></script>
-  <script src="js/quiz.js"></script>
-  <script src="js/ui.js"></script>
-  <script src="js/main.js"></script>
+  <script src="js/data.js?v=20261228"></script>
+  <script src="js/state.js?v=20261228"></script>
+  <script src="js/audio.js?v=20261228"></script>
+  <script src="js/cake3d.js?v=20261228"></script>
+  <script src="js/fallback2d.js?v=20261228"></script>
+  <script src="js/quiz_templates.js?v=20261228"></script>
+  <script src="js/quiz.js?v=20261228"></script>
+  <script src="js/ui.js?v=20261228"></script>
+  <script src="js/main.js?v=20261228"></script>
 </body>
 </html>
